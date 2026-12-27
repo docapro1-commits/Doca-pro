@@ -1,0 +1,2206 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#0f1510" />
+<meta name="description" content="DocaPro — Controle de recebimento, bônus Pix, logística reversa, catálogo de produtos e integração com Google Drive e Gemini IA." />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237ff08a'/%3E%3Cstop offset='1' stop-color='%23289b4b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23101811'/%3E%3Crect x='4' y='4' width='56' height='56' rx='13' fill='none' stroke='url(%23g)' stroke-width='2.5'/%3E%3Cpath d='M32 14L49 23.5V40.5L32 50L15 40.5V23.5L32 14Z' fill='url(%23g)' fill-opacity='.18' stroke='url(%23g)' stroke-width='2.8' stroke-linejoin='round'/%3E%3Cpath d='M15 23.5L32 33L49 23.5M32 33V50' fill='none' stroke='url(%23g)' stroke-width='2.8' stroke-linejoin='round'/%3E%3Cpath d='M25 26.5L30.5 30L39.5 22.5' fill='none' stroke='%23eef8ee' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<title>DocaPro — Recebimento, Pix &amp; Reversa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0c120d;
+    --bg-elev: #111912;
+    --surface: #151e16;
+    --surface-2: #1c271d;
+    --surface-3: #243225;
+    --line: #2a392b;
+    --line-strong: #374b39;
+    --text: #eef5ee;
+    --muted: #93a794;
+    --primary: #79e880;
+    --primary-2: #3cc15a;
+    --primary-ink: #071b09;
+    --primary-soft: rgba(121, 232, 128, 0.13);
+    --warn: #f5ba42;
+    --warn-soft: rgba(245, 186, 66, 0.14);
+    --danger: #f26f6f;
+    --danger-soft: rgba(242, 111, 111, 0.14);
+    --radius: 14px;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+    --font: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+  [data-theme="light"] {
+    --bg: #f1f5f0;
+    --bg-elev: #f9fbf8;
+    --surface: #ffffff;
+    --surface-2: #e9f0e7;
+    --surface-3: #dde7db;
+    --line: #cad6c7;
+    --line-strong: #aebfa9;
+    --text: #121e13;
+    --muted: #4f6250;
+    --primary: #1d7a2d;
+    --primary-2: #145b20;
+    --primary-ink: #ffffff;
+    --primary-soft: rgba(29, 122, 45, 0.11);
+    --warn: #ab6d00;
+    --warn-soft: rgba(171, 109, 0, 0.12);
+    --danger: #c43030;
+    --danger-soft: rgba(196, 48, 48, 0.11);
+    --shadow: 0 10px 26px rgba(15, 30, 14, 0.09);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--text);
+    font-family: var(--font); font-size: 15px; min-height: 100vh;
+  }
+  body { padding-bottom: 84px; }
+  button, input, select, textarea { font-family: inherit; color: inherit; }
+  a { color: var(--primary); text-decoration: none; }
+  .hidden { display: none !important; }
+  .mono { font-family: var(--mono); }
+  .muted { color: var(--muted); }
+  .small { font-size: 12.5px; }
+
+  .brand-lockup { display: inline-flex; align-items: center; gap: 11px; }
+  .brand-wordmark { display: flex; flex-direction: column; line-height: 1.05; }
+  .brand-wordmark strong { font-size: 20px; font-weight: 800; letter-spacing: -0.03em; }
+  .brand-wordmark strong em { font-style: normal; color: var(--primary); }
+  .brand-wordmark span { font-size: 10.5px; color: var(--muted); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; margin-top: 2px; }
+
+  .app-layout { display: block; min-height: 100vh; }
+  .sidebar { display: none; }
+  .main-area { max-width: 780px; margin: 0 auto; padding: 14px 16px 28px; }
+  @media (min-width: 920px) {
+    body { padding-bottom: 0; }
+    .app-layout { display: grid; grid-template-columns: 262px 1fr; }
+    .sidebar {
+      display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh;
+      background: var(--bg-elev); border-right: 1px solid var(--line);
+      padding: 20px 16px; gap: 14px; overflow-y: auto;
+    }
+    .side-nav { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+    .side-nav button {
+      width: 100%; min-height: 46px; border: 1px solid transparent; border-radius: 12px;
+      background: transparent; color: var(--muted); padding: 10px 14px;
+      display: flex; align-items: center; gap: 11px; font-size: 14.5px; font-weight: 700;
+      cursor: pointer; text-align: left; transition: all 0.15s;
+    }
+    .side-nav button:hover { background: var(--surface-2); color: var(--text); }
+    .side-nav button.active { background: var(--primary-soft); color: var(--primary); border-color: rgba(121,232,128,0.32); }
+    .side-nav .badge-count { margin-left: auto; font-size: 11px; padding: 2px 7px; border-radius: 999px; background: var(--surface-3); color: var(--text); }
+    .side-spacer { flex: 1; }
+    .side-op { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .main-area { max-width: 1180px; width: 100%; margin: 0 auto; padding: 26px 32px 48px; }
+    .mobile-only { display: none !important; }
+    .nav { display: none !important; }
+    .fab { bottom: 28px !important; right: 28px !important; }
+    .desk-2col { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; }
+    .desk-kpi-4 { grid-template-columns: repeat(4, 1fr) !important; }
+    .desk-form-wide { max-width: 680px !important; }
+  }
+
+  .auth-wrap {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 20px 16px;
+    background:
+      radial-gradient(620px 380px at 15% 10%, rgba(121,232,128,0.12), transparent 70%),
+      radial-gradient(560px 360px at 90% 90%, rgba(60,193,90,0.09), transparent 70%),
+      var(--bg);
+  }
+  .auth-card {
+    width: 100%; max-width: 440px; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 24px; padding: 26px 22px;
+    box-shadow: var(--shadow);
+  }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .topbar h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.025em; }
+  .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .sub-meta { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; margin-bottom: 14px; flex-wrap: wrap; justify-content: space-between; }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin-bottom: 14px; }
+  .hero {
+    background: linear-gradient(135deg, var(--primary-soft), var(--surface) 68%);
+    border: 1px solid rgba(121,232,128,0.28); border-radius: 22px; padding: 20px 22px; margin-bottom: 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  }
+  .hero-val { font-size: 38px; font-weight: 800; color: var(--primary); letter-spacing: -0.03em; margin: 4px 0; line-height: 1.05; }
+  .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 9px; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+  .row-card {
+    display: flex; align-items: center; gap: 12px; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px;
+    margin-bottom: 8px; cursor: pointer; transition: border-color 0.15s, transform 0.12s;
+  }
+  .row-card:hover { border-color: var(--primary); transform: translateY(-1px); }
+  .row-main { flex: 1; min-width: 0; }
+  .row-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .row-sub { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px;
+    border-radius: 999px; font-size: 11px; font-weight: 700;
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--line); white-space: nowrap;
+  }
+  .pill.ok { background: var(--primary-soft); color: var(--primary); border-color: rgba(121,232,128,0.35); }
+  .pill.warn { background: var(--warn-soft); color: var(--warn); border-color: rgba(245,186,66,0.38); }
+  .pill.err { background: var(--danger-soft); color: var(--danger); border-color: rgba(242,111,111,0.4); }
+  .op-tag {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
+    border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; display: inline-block; }
+
+  .chip-btn {
+    border: 1px solid var(--line); background: var(--surface-2); color: var(--text);
+    border-radius: 999px; padding: 7px 13px; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; min-height: 36px; display: inline-flex; align-items: center; gap: 6px; transition: border-color 0.15s;
+  }
+  .chip-btn:hover { border-color: var(--primary); }
+  .chip-btn.ok { background: var(--primary-soft); color: var(--primary); border-color: rgba(121,232,128,0.38); }
+  .chip-btn.warn { background: var(--warn-soft); color: var(--warn); border-color: rgba(245,186,66,0.42); }
+  .chip-btn.active { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
+
+  .filter-select {
+    min-height: 44px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 12px; padding: 8px 10px; font-size: 13px; font-weight: 600; max-width: 190px;
+  }
+
+  .field { margin-bottom: 11px; }
+  .field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+  .field input, .field select, .field textarea {
+    width: 100%; background: var(--surface-2); border: 1px solid var(--line);
+    border-radius: 12px; padding: 12px 13px; font-size: 15px; outline: none; min-height: 48px;
+    transition: border-color 0.15s;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); }
+  .field input[readonly], .field textarea[readonly] { background: var(--surface); border-style: dashed; opacity: 0.94; cursor: not-allowed; }
+  .field input.locked-ok { border-style: solid; border-color: rgba(121,232,128,0.5); background: var(--primary-soft); color: var(--text); }
+  .field .help { font-size: 11.5px; color: var(--muted); margin-top: 4px; display: block; }
+  .pass-wrap { position: relative; }
+  .pass-wrap input { padding-right: 48px; }
+  .pass-eye { position: absolute; right: 2px; top: 2px; width: 44px; height: 44px; border: none; background: transparent; color: var(--muted); cursor: pointer; font-size: 17px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 420px) { .grid-2 { grid-template-columns: 1fr; } }
+  .input-row { display: flex; gap: 8px; align-items: stretch; }
+  .input-row > .grow { flex: 1; min-width: 0; }
+  .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: 13.5px; }
+  .switch-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); cursor: pointer; }
+
+  .btn {
+    min-height: 48px; padding: 10px 16px; border-radius: 12px; border: none;
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    color: var(--primary-ink); font-weight: 800; font-size: 14.5px;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn:hover { opacity: 0.94; }
+  .btn:active { transform: scale(0.985); }
+  .btn:disabled { opacity: 0.52; cursor: not-allowed; }
+  .btn.full { width: 100%; }
+  .btn.sm { min-height: 40px; padding: 7px 12px; font-size: 13px; }
+  .btn.outline { background: transparent; color: var(--text); border: 1px solid var(--line-strong); }
+  .btn.soft { background: var(--primary-soft); color: var(--primary); border: 1px solid rgba(121,232,128,0.42); }
+  .btn.danger { background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(242,111,111,0.4); }
+  .icon-btn {
+    min-width: 48px; min-height: 48px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--surface-2); color: var(--text); cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
+  }
+  .icon-btn:hover { border-color: var(--primary); }
+  .icon-btn.primary { background: var(--primary-soft); color: var(--primary); border-color: rgba(121,232,128,0.42); }
+  .icon-btn.danger { color: var(--danger); border-color: rgba(242,111,111,0.35); background: var(--danger-soft); }
+
+  .fab {
+    position: fixed; right: 18px; bottom: 82px; width: 58px; height: 58px;
+    border-radius: 50%; border: none; background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    color: var(--primary-ink); font-size: 28px; font-weight: 800; box-shadow: var(--shadow); cursor: pointer; z-index: 20;
+  }
+  .nav { position: fixed; left: 0; right: 0; bottom: 0; height: 68px; background: var(--bg-elev); border-top: 1px solid var(--line); display: flex; z-index: 30; }
+  .nav button { flex: 1; border: none; background: transparent; color: var(--muted); font-size: 11.5px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; position: relative; }
+  .nav button.active { color: var(--primary); }
+  .nav button.active::before { content: ''; position: absolute; top: 0; width: 32px; height: 3px; background: var(--primary); border-radius: 0 0 4px 4px; }
+  .nav .ico { font-size: 18px; line-height: 1; }
+
+  .thumb-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+  .thumb { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; border: 1px solid var(--line); background: var(--surface-2); }
+  .pdf-thumb { width: 64px; height: 64px; border-radius: 10px; border: 1px solid rgba(121,232,128,0.4); background: var(--primary-soft); color: var(--primary); font-weight: 800; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; flex-direction: column; }
+
+  .empty { text-align: center; padding: 30px 18px; background: var(--surface); border: 1px dashed var(--line-strong); border-radius: 16px; color: var(--muted); }
+  .empty strong { display: block; color: var(--text); margin-bottom: 4px; font-size: 15px; }
+  .seg { display: flex; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 4px; gap: 4px; margin-bottom: 14px; }
+  .seg button { flex: 1; min-height: 42px; border: none; border-radius: 9px; background: transparent; color: var(--muted); font-weight: 700; cursor: pointer; }
+  .seg button.active { background: var(--primary); color: var(--primary-ink); }
+  .alert { padding: 10px 12px; border-radius: 12px; font-size: 13px; margin-bottom: 10px; border: 1px solid var(--line); background: var(--surface-2); line-height: 1.45; }
+  .alert.err { background: var(--danger-soft); color: var(--danger); border-color: rgba(242,111,111,0.42); }
+  .alert.ok { background: var(--primary-soft); color: var(--primary); border-color: rgba(121,232,128,0.42); }
+  .alert.warn { background: var(--warn-soft); color: var(--warn); border-color: rgba(245,186,66,0.4); }
+
+  .modal-back { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 14px; backdrop-filter: blur(4px); }
+  .modal { width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 22px; padding: 20px; box-shadow: var(--shadow); }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 8px; }
+  .modal-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
+
+  .scanner-back { position: fixed; inset: 0; background: #000; z-index: 95; display: flex; flex-direction: column; }
+  .scanner-top { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: rgba(0,0,0,0.7); color: #fff; z-index: 2; }
+  .scanner-stage { position: relative; flex: 1; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .scanner-stage video { width: 100%; height: 100%; object-fit: cover; }
+  .scanner-frame { position: absolute; width: 82%; max-width: 390px; height: 200px; border: 2.5px solid var(--primary); border-radius: 18px; box-shadow: 0 0 0 2000px rgba(0,0,0,0.54); overflow: hidden; pointer-events: none; }
+  .scanner-laser { position: absolute; left: 10px; right: 10px; height: 3px; background: var(--primary); box-shadow: 0 0 12px var(--primary); border-radius: 3px; animation: laser 1.5s ease-in-out infinite alternate; }
+  @keyframes laser { from { top: 14px; } to { top: 182px; } }
+  .scanner-foot { padding: 16px; background: rgba(0,0,0,0.85); color: #fff; text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+
+  .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: var(--surface-3); color: var(--text); border: 1px solid var(--primary); padding: 12px 18px; border-radius: 12px; font-weight: 700; font-size: 13.5px; box-shadow: var(--shadow); z-index: 120; max-width: calc(100% - 28px); text-align: center; }
+  .avatar { width: 42px; height: 42px; border-radius: 13px; background: var(--primary-soft); color: var(--primary); font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid rgba(121,232,128,0.3); }
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+  .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 12px; }
+  .kpi strong { display: block; font-size: 21px; color: var(--primary); font-weight: 800; letter-spacing: -0.02em; }
+  .kpi span { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .code-box { width: 100%; min-height: 240px; background: #090e09; color: #b9f5b9; border: 1px solid var(--line); border-radius: 12px; padding: 12px; font-family: var(--mono); font-size: 11.5px; line-height: 1.45; }
+
+  .print-only { display: none; }
+  .print-doc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+  .print-doc-grid img { width: 100%; max-height: 440px; object-fit: contain; border: 1px solid #bbb; border-radius: 8px; }
+  @media print {
+    body { background: #fff !important; color: #111 !important; padding: 0 !important; }
+    .sidebar, .nav, .fab, .no-print, .modal-back { display: none !important; }
+    .app-layout { display: block !important; }
+    .main-area { max-width: 100% !important; padding: 0 !important; }
+    .print-only { display: block !important; }
+    body.printing-bonus #appShell { display: none !important; }
+    body.printing-bonus #bonusPrintSheet { display: block !important; }
+    .card, .hero, .row-card, .kpi { background: #fff !important; color: #111 !important; border-color: #ccc !important; box-shadow: none !important; }
+    .hero-val, .kpi strong { color: #1d7a2d !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast hidden"></div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="dpGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8cf497" />
+      <stop offset="100%" stop-color="#229b45" />
+    </linearGradient>
+    <linearGradient id="dpFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#79e880" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#229b45" stop-opacity="0.08" />
+    </linearGradient>
+    <symbol id="docapro-logo-icon" viewBox="0 0 64 64">
+      <rect width="64" height="64" rx="16" fill="#0f1710" />
+      <rect x="2.5" y="2.5" width="59" height="59" rx="14" fill="none" stroke="url(#dpGrad)" stroke-width="2" stroke-opacity="0.65" />
+      <path d="M32 13L49.5 23V41L32 51L14.5 41V23L32 13Z" fill="url(#dpFill)" stroke="url(#dpGrad)" stroke-width="2.8" stroke-linejoin="round" />
+      <path d="M14.5 23L32 33L49.5 23" fill="none" stroke="url(#dpGrad)" stroke-width="2.6" stroke-linejoin="round" />
+      <path d="M32 33V51" fill="none" stroke="url(#dpGrad)" stroke-width="2.6" />
+      <path d="M24 25.5L30 29.5L40.5 21" fill="none" stroke="#eef8ee" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+    </symbol>
+  </defs>
+</svg>
+
+<!-- AUTH SCREEN (LOGIN / ADMIN / CADASTRO DE COLABORADORES) -->
+<div id="authScreen" class="auth-wrap hidden">
+  <div class="auth-card">
+    <div style="text-align:center;margin-bottom:18px;">
+      <svg width="72" height="72" style="filter:drop-shadow(0 10px 22px rgba(60,193,90,0.28));margin-bottom:10px;"><use href="#docapro-logo-icon" /></svg>
+      <div class="brand-wordmark" style="align-items:center;">
+        <strong style="font-size:30px;">Doca<em>Pro</em></strong>
+        <span>Recebimento · Pix · Reversa · Drive</span>
+      </div>
+    </div>
+
+    <div class="seg">
+      <button id="authTabLogin" class="active" onclick="setAuthMode('login')">Entrar</button>
+      <button id="authTabReg" onclick="setAuthMode('register')">Criar cadastro</button>
+    </div>
+
+    <div id="authError" class="alert err hidden"></div>
+    <div id="firstAdminHint" class="alert ok hidden">
+      <strong>Primeiro acesso (Administrador):</strong> preenchemos seus dados de Admin (<strong>Gearly Antonio</strong> / <code>admin</code>). Defina sua senha pessoal para liberar o app.
+    </div>
+
+    <div id="authLoginForm">
+      <div id="quickOpsWrap" class="hidden" style="margin-bottom:12px;">
+        <div class="small muted" style="margin-bottom:6px;font-weight:600;">Escolha quem está entrando:</div>
+        <div id="quickOpsList" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+      </div>
+      <div class="field">
+        <label>Usuário</label>
+        <input id="loginUser" placeholder="ex: admin" autocomplete="username" onkeydown="if(event.key==='Enter')document.getElementById('loginPass').focus();" />
+      </div>
+      <div class="field">
+        <label>Senha / PIN</label>
+        <div class="pass-wrap">
+          <input id="loginPass" type="password" placeholder="Digite sua senha" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin();" />
+          <button class="pass-eye" type="button" onclick="togglePass('loginPass')" title="Mostrar/ocultar senha">👁</button>
+        </div>
+      </div>
+      <button class="btn full" onclick="doLogin()">Entrar no DocaPro</button>
+    </div>
+
+    <div id="authRegForm" class="hidden">
+      <div class="field">
+        <label>Nome completo *</label>
+        <input id="regName" placeholder="Seu nome" />
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Usuário *</label>
+          <input id="regUser" placeholder="ex: joao" />
+        </div>
+        <div class="field">
+          <label>Cargo</label>
+          <select id="regRole">
+            <option value="Administrador">Administrador</option>
+            <option value="Conferente">Conferente</option>
+            <option value="Líder de Doca">Líder de Doca</option>
+            <option value="Operador">Operador</option>
+            <option value="Motorista">Motorista</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>E-mail (opcional)</label>
+        <input id="regEmail" type="email" placeholder="email@empresa.com" />
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Senha / PIN *</label>
+          <div class="pass-wrap">
+            <input id="regPass" type="password" placeholder="Mín. 4 caracteres" />
+            <button class="pass-eye" type="button" onclick="togglePass('regPass')" title="Mostrar">👁</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Confirmar senha *</label>
+          <input id="regPass2" type="password" placeholder="Repita a senha" onkeydown="if(event.key==='Enter')doRegister();" />
+        </div>
+      </div>
+      <button class="btn full" onclick="doRegister()">Criar conta e entrar</button>
+      <div id="regNonAdminHint" class="small muted hidden" style="margin-top:8px;text-align:center;">
+        O Administrador já existe. Novas contas entram como colaborador e ficam registradas em cada envio.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APP LAYOUT -->
+<div id="appLayout" class="app-layout hidden">
+  <aside class="sidebar no-print">
+    <div class="brand-lockup" style="padding:2px 4px;">
+      <svg width="42" height="42"><use href="#docapro-logo-icon" /></svg>
+      <div class="brand-wordmark">
+        <strong>Doca<em>Pro</em></strong>
+        <span>Logística &amp; Doca</span>
+      </div>
+    </div>
+    <div class="side-nav">
+      <button id="snav-recebimento" class="active" onclick="goTab('recebimento')"><span>🧾</span><span>Recebimento</span><span class="badge-count" id="sbadge-rec">0</span></button>
+      <button id="snav-reversa" onclick="goTab('reversa')"><span>🚚</span><span>Reversa</span><span class="badge-count" id="sbadge-rev">0</span></button>
+      <button id="snav-produtos" onclick="goTab('produtos')"><span>📦</span><span>Produtos</span><span class="badge-count" id="sbadge-prod">0</span></button>
+      <button id="snav-resumo" onclick="goTab('resumo')"><span>📊</span><span>Resumo &amp; Drive</span></button>
+    </div>
+    <div class="side-spacer"></div>
+    <button class="chip-btn" style="width:100%;justify-content:center;" id="sideDriveBtn" onclick="handleDriveChipClick()"><span class="dot"></span> Drive local</button>
+    <button class="chip-btn" style="width:100%;justify-content:center;" id="sideThemeBtn" onclick="toggleTheme()">☀️ Tema claro</button>
+    <div class="side-op">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="avatar" id="sideAvatar">GA</div>
+        <div style="min-width:0;flex:1;">
+          <div style="font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="sideOpName">—</div>
+          <div class="small muted" id="sideOpRole">—</div>
+        </div>
+      </div>
+      <button class="btn outline sm full" onclick="doLogout()">Sair / Trocar usuário</button>
+    </div>
+  </aside>
+
+  <main id="appShell" class="main-area">
+    <div class="print-only" style="margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid #222;">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <svg width="42" height="42"><use href="#docapro-logo-icon" /></svg>
+        <div>
+          <strong style="font-size:20px;">DocaPro — Relatório Operacional</strong>
+          <div class="small" id="printHeaderMeta"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECEBIMENTO -->
+    <section id="tab-recebimento">
+      <div class="topbar">
+        <h1>Recebimento</h1>
+        <div class="topbar-actions">
+          <button class="chip-btn mobile-only" id="driveChip1" onclick="handleDriveChipClick()">Drive local</button>
+          <button class="btn sm no-print" onclick="openRecModal()">+ Novo bônus</button>
+        </div>
+      </div>
+      <div class="sub-meta">
+        <span style="display:inline-flex;align-items:center;gap:6px;">
+          <svg class="mobile-only" width="20" height="20"><use href="#docapro-logo-icon" /></svg>
+          <span id="recHeaderMeta">DocaPro</span>
+        </span>
+        <button class="chip-btn mobile-only no-print" id="mobileUserChip1" onclick="doLogout()" title="Sair ou trocar usuário">👤 Sair</button>
+      </div>
+
+      <div class="hero">
+        <div>
+          <div class="muted small" style="font-weight:600;">Total Pix do dia</div>
+          <div class="hero-val" id="heroPixTotal">R$ 0,00</div>
+          <div id="heroPixCount" class="small">Nenhum bônus lançado hoje</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+          <button class="btn soft sm" onclick="exportCsv()">📊 CSV</button>
+          <button class="btn outline sm" onclick="printDailyReport()">🖨️ Relatório</button>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;" class="no-print">
+        <input id="recSearch" style="flex:1;min-width:170px;min-height:44px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px;" placeholder="Buscar bônus, fornecedor, NF ou pessoa..." oninput="renderRecebimentos()" />
+        <select id="recOpFilter" class="filter-select" onchange="renderRecebimentos()" title="Filtrar por operador"></select>
+        <button class="chip-btn active" id="recFilterToday" onclick="setRecFilter('today')">Hoje</button>
+        <button class="chip-btn" id="recFilterAll" onclick="setRecFilter('all')">Todos</button>
+      </div>
+
+      <div class="sec-head"><span id="recListTitle">Bônus do dia</span><span id="recTodayCount">0</span></div>
+      <div id="recTodayList"></div>
+      <div id="recOlderWrap" class="hidden">
+        <div class="sec-head"><span>Dias anteriores</span><span id="recOlderCount">0</span></div>
+        <div id="recOlderList"></div>
+      </div>
+      <button class="fab no-print mobile-only" onclick="openRecModal()" title="Novo bônus">+</button>
+    </section>
+
+    <!-- REVERSA -->
+    <section id="tab-reversa" class="hidden">
+      <div class="topbar">
+        <h1>Reversa</h1>
+        <div class="topbar-actions">
+          <button class="chip-btn mobile-only" id="driveChip2" onclick="handleDriveChipClick()">Drive local</button>
+          <button class="chip-btn mobile-only no-print" id="mobileUserChip2" onclick="doLogout()">👤 Sair</button>
+          <button class="btn sm no-print" onclick="openRevModal()">+ Nova reversa</button>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;" class="no-print">
+        <input id="revSearch" style="flex:1;min-width:170px;min-height:44px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px;" placeholder="Buscar carregamento, frota, motorista ou pessoa..." oninput="renderReversas()" />
+        <select id="revOpFilter" class="filter-select" onchange="renderReversas()" title="Filtrar por operador"></select>
+        <button class="chip-btn active" id="revFilterToday" onclick="setRevFilter('today')">Hoje</button>
+        <button class="chip-btn" id="revFilterAll" onclick="setRevFilter('all')">Todos</button>
+      </div>
+
+      <div class="sec-head"><span id="revListTitle">Hoje</span><span id="revTodayCount">0</span></div>
+      <div id="revTodayList"></div>
+      <div id="revOlderWrap" class="hidden">
+        <div class="sec-head"><span>Anteriores</span><span id="revOlderCount">0</span></div>
+        <div id="revOlderList"></div>
+      </div>
+      <div style="margin-top:14px;" class="no-print">
+        <button class="btn full" onclick="openRevModal()">+ Nova reversa</button>
+      </div>
+    </section>
+
+    <!-- PRODUTOS -->
+    <section id="tab-produtos" class="hidden">
+      <div class="topbar">
+        <h1>Produtos</h1>
+        <div class="topbar-actions no-print">
+          <button class="icon-btn primary" onclick="scanForProdSearch()" title="Buscar ou cadastrar por código de barras">▦</button>
+          <button class="btn outline sm" onclick="document.getElementById('csvImportInput').click()">↑ Importar CSV</button>
+          <input id="csvImportInput" type="file" accept=".csv,text/csv" class="hidden" onchange="importProdutosCsv(this)" />
+          <button class="btn sm" onclick="openProdModal(null, '')">+ Novo produto</button>
+        </div>
+      </div>
+      <div class="field no-print">
+        <label>Buscar no catálogo</label>
+        <div class="input-row">
+          <input id="prodSearch" class="grow" placeholder="Descrição, código reduzido, EAN ou quem cadastrou" oninput="renderProdutos()" />
+          <button class="icon-btn" onclick="document.getElementById('prodSearch').value='';renderProdutos();" title="Limpar busca">✕</button>
+        </div>
+      </div>
+      <div class="sec-head">
+        <span>Catálogo</span>
+        <div style="display:flex;align-items:center;gap:8px;" class="no-print">
+          <button class="chip-btn ok hidden" id="btnPullProd" onclick="pullProdutos()">↓ Baixar do Drive</button>
+          <button class="chip-btn" onclick="exportProdutosCsv()">↓ Exportar CSV</button>
+          <span id="prodCount">0</span>
+        </div>
+      </div>
+      <div id="prodList"></div>
+      <button class="fab no-print mobile-only" onclick="openProdModal(null, '')" title="Cadastrar produto">+</button>
+    </section>
+
+    <!-- RESUMO -->
+    <section id="tab-resumo" class="hidden">
+      <div class="topbar">
+        <h1>Resumo &amp; Drive</h1>
+        <div class="topbar-actions no-print">
+          <button class="chip-btn" id="themeBtn" onclick="toggleTheme()">☀️ Claro</button>
+          <span class="pill" id="netStatusPill"><span class="dot"></span> Online</span>
+        </div>
+      </div>
+
+      <div class="card mobile-only" style="display:flex;align-items:center;gap:12px;">
+        <div class="avatar" id="opAvatar">GA</div>
+        <div class="row-main">
+          <div class="row-title" id="opNameLabel">Operador</div>
+          <div class="row-sub" id="opRoleLabel">—</div>
+        </div>
+        <button class="chip-btn" onclick="doLogout()">Sair / Trocar</button>
+      </div>
+
+      <div class="kpi-grid desk-kpi-4">
+        <div class="kpi"><strong id="kpiPix">R$ 0,00</strong><span>Pix hoje</span></div>
+        <div class="kpi"><strong id="kpiBonus">0</strong><span>Bônus hoje</span></div>
+        <div class="kpi"><strong id="kpiReversa">0</strong><span>Reversas total</span></div>
+        <div class="kpi"><strong id="kpiPending">0</strong><span>Pendentes Drive</span></div>
+      </div>
+
+      <div class="desk-2col">
+        <div>
+          <div class="card">
+            <div class="sec-head" style="margin-top:0;"><span>Pix nos últimos 7 dias</span><span id="chartTotal7d" class="mono">R$ 0,00</span></div>
+            <div id="pixChartWrap" style="width:100%;overflow-x:auto;"></div>
+          </div>
+
+          <div class="card">
+            <div class="sec-head" style="margin-top:0;"><span>Envios por pessoa</span><span class="muted">Total geral</span></div>
+            <div id="opSummaryList"></div>
+          </div>
+
+          <div class="card">
+            <div class="sec-head" style="margin-top:0;">
+              <span>Briefing inteligente (Gemini IA)</span>
+              <button class="btn soft sm no-print" id="btnAiBriefing" onclick="generateDailyAiBriefing()">✨ Gerar resumo</button>
+            </div>
+            <div id="aiBriefingBox" class="small muted" style="white-space:pre-line;line-height:1.55;">
+              Toque em <strong>Gerar resumo</strong> para o Gemini analisar seus bônus, Pix, pendências no Drive e reversas do dia.
+            </div>
+          </div>
+
+          <div class="card no-print">
+            <div class="sec-head" style="margin-top:0;"><span>Exportar, Imprimir e Backup</span></div>
+            <div class="grid-2">
+              <button class="btn soft" onclick="printDailyReport()">🖨️ Relatório PDF</button>
+              <button class="btn outline" onclick="exportCsv()">📊 Planilha CSV</button>
+              <button class="btn outline" onclick="downloadJsonBackup()">💾 Baixar backup</button>
+              <button class="btn outline" onclick="document.getElementById('backupInput').click()">📂 Restaurar backup</button>
+            </div>
+            <input id="backupInput" type="file" accept=".json,application/json" class="hidden" onchange="restoreJsonBackup(this)" />
+            <button class="btn outline full" style="margin-top:10px;" onclick="sendEmailSummary()">✉️ Enviar resumo por e-mail</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="sec-head" style="margin-top:0;">
+              <span>Conexão Google Drive + Gemini</span>
+              <span class="pill" id="syncStatusPill">Não configurado</span>
+            </div>
+            <p class="small muted" style="margin-top:0;">
+              Salva seus <strong>Recebimentos</strong>, <strong>Reversas</strong>, <strong>Produtos</strong>, <strong>Operadores</strong> e fotos direto no seu Google Drive/Planilhas e ativa o Gemini sem expor sua chave neste HTML.
+            </p>
+            <div id="sheetLinkWrap" class="hidden" style="margin-bottom:10px;">
+              <a id="sheetLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn soft sm full">📄 Abrir planilha no Google Drive</a>
+            </div>
+            <div id="syncAdminFields">
+              <div class="field">
+                <label>URL do App da Web (Apps Script)</label>
+                <input id="cfgScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+              </div>
+              <div class="grid-2">
+                <div class="field"><label>Nome da unidade</label><input id="cfgUnit" placeholder="DocaPro" /></div>
+                <div class="field"><label>E-mail do relatório</label><input id="cfgEmail" type="email" /></div>
+              </div>
+              <div class="switch-row"><span>Sincronizar automaticamente ao salvar</span><input type="checkbox" id="cfgAutoSync" /></div>
+              <div class="switch-row"><span>Ler recibo/folha com IA ao anexar foto</span><input type="checkbox" id="cfgAutoAi" /></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                <button class="btn" style="flex:1;" onclick="saveSettings()">Salvar e testar</button>
+                <button class="btn outline" onclick="openGuideModal()">Passo a passo</button>
+              </div>
+            </div>
+            <div id="syncNonAdminNote" class="alert warn hidden">
+              Somente o usuário <strong>Administrador</strong> pode alterar a conexão com o Google Drive/Gemini.
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;" class="no-print">
+              <button class="btn soft sm" style="flex:1;" onclick="syncAllPending()">☁️ Enviar pendentes</button>
+              <button class="btn outline sm" style="flex:1;" onclick="pullProdutos()">↓ Puxar produtos</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="sec-head" style="margin-top:0;">
+              <span>Operadores cadastrados (<span id="opCount">0</span>)</span>
+              <button class="btn soft sm no-print hidden" id="adminAddOpBtn" onclick="openOpModal(null)">+ Usuário</button>
+            </div>
+            <div id="opList"></div>
+          </div>
+
+          <div class="card no-print" id="adminDangerCard">
+            <div class="sec-head" style="margin-top:0;"><span>Manutenção (Admin)</span></div>
+            <button class="btn danger full" onclick="clearMovimentacoes()">Limpar lista de recebimentos e reversas</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- PRINTABLE BONUS 2-IN-1 SHEET -->
+<div id="bonusPrintSheet" class="print-only" style="padding:18px;font-family:var(--font);color:#111;">
+  <div style="display:flex;align-items:center;gap:12px;border-bottom:2px solid #1d7a2d;padding-bottom:10px;">
+    <svg width="44" height="44"><use href="#docapro-logo-icon" /></svg>
+    <div>
+      <h2 style="margin:0;">DocaPro — Comprovante 2-em-1 de Bônus</h2>
+      <div id="bpMeta" class="small"></div>
+    </div>
+  </div>
+  <div id="bpDetails" style="margin-top:12px;font-size:14px;line-height:1.6;"></div>
+  <div class="print-doc-grid">
+    <div><strong>Recibo de Descarga</strong><br /><img id="bpReciboImg" alt="Recibo" /></div>
+    <div><strong>Comprovante Pix</strong><br /><img id="bpPixImg" alt="Pix" /></div>
+  </div>
+</div>
+
+<!-- MOBILE BOTTOM NAV -->
+<nav id="bottomNav" class="nav hidden no-print">
+  <button id="nav-recebimento" class="active" onclick="goTab('recebimento')"><span class="ico">🧾</span><span>Recebimento</span></button>
+  <button id="nav-reversa" onclick="goTab('reversa')"><span class="ico">🚚</span><span>Reversa</span></button>
+  <button id="nav-produtos" onclick="goTab('produtos')"><span class="ico">📦</span><span>Produtos</span></button>
+  <button id="nav-resumo" onclick="goTab('resumo')"><span class="ico">📊</span><span>Resumo</span></button>
+</nav>
+
+<!-- MODAL RECEBIMENTO -->
+<div id="recModal" class="modal-back hidden">
+  <div class="modal desk-form-wide">
+    <div class="modal-head">
+      <h2 id="recModalTitle">Novo bônus</h2>
+      <button class="icon-btn" onclick="closeModal('recModal')">✕</button>
+    </div>
+    <div id="recMetaOwner" class="alert ok hidden" style="padding:7px 10px;font-size:12px;"></div>
+    <input type="hidden" id="recId" />
+    <div class="grid-2">
+      <div class="field"><label>Foto do recibo</label><input id="recFotoInput" type="file" accept="image/*" capture="environment" onchange="onRecFile(this, 'recibo')" /></div>
+      <div class="field"><label>Comprovante Pix (imagem ou PDF)</label><input id="recPixInput" type="file" accept="image/*,application/pdf" onchange="onRecFile(this, 'pix')" /></div>
+    </div>
+    <div id="recPreviewRow" class="thumb-row hidden" style="margin-bottom:12px;">
+      <img id="recFotoPrev" class="thumb hidden" alt="Recibo" />
+      <img id="recPixPrev" class="thumb hidden" alt="Pix" />
+      <div id="recPixPdfPrev" class="pdf-thumb hidden">PDF</div>
+      <button class="btn soft sm" style="flex:1;" id="btnAiReceipt" onclick="extractReceiptAi()">✨ Preencher campos automaticamente</button>
+      <button class="icon-btn danger" onclick="clearRecFiles()" title="Remover anexos">🗑</button>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label>Data</label><input id="recData" type="date" /></div>
+      <div class="field"><label>Nº do Bônus *</label><input id="recBonus" placeholder="ex: 10245" oninput="checkDupBonus()" /></div>
+    </div>
+    <div id="bonusDupWarn" class="alert warn hidden"></div>
+    <div class="field"><label>Fornecedor *</label><input id="recForn" list="fornSuggestions" placeholder="Nome do fornecedor" /><datalist id="fornSuggestions"></datalist></div>
+    <div class="grid-2">
+      <div class="field"><label>Nº Nota / Recibo</label><input id="recNota" placeholder="NF" /></div>
+      <div class="field"><label>Valor Pix (R$) *</label><input id="recPix" type="number" step="0.01" min="0" placeholder="0.00" /></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+      <button class="btn" style="flex:1;" onclick="saveRec()">Salvar bônus</button>
+      <button class="btn outline hidden" id="btnPrintBonus" onclick="printCurrentBonus()">🖨️ PDF 2-em-1</button>
+      <button class="btn danger hidden" id="btnDelRec" onclick="deleteCurrentRec()">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL REVERSA -->
+<div id="revModal" class="modal-back hidden">
+  <div class="modal desk-form-wide">
+    <div class="modal-head">
+      <h2 id="revModalTitle">Nova reversa</h2>
+      <button class="icon-btn" onclick="closeModal('revModal')">✕</button>
+    </div>
+    <div id="revMetaOwner" class="alert ok hidden" style="padding:7px 10px;font-size:12px;"></div>
+    <input type="hidden" id="revId" />
+    <div class="sec-head" style="margin-top:0;"><span>1. Dados do carregamento</span></div>
+    <div class="grid-2">
+      <div class="field"><label>Volumes *</label><input id="revVol" type="number" min="1" value="1" /></div>
+      <div class="field"><label>Carregamento *</label><input id="revCarr" placeholder="384680" /></div>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label>Frota *</label><input id="revFrota" placeholder="7077" /></div>
+      <div class="field"><label>Motorista *</label><input id="revMot" placeholder="Nome completo" /></div>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label>Data</label><input id="revData" type="date" /></div>
+      <div class="field"><label>Horário</label><input id="revHora" type="time" /></div>
+    </div>
+    <div class="field">
+      <label>Foto da reversa (opcional)</label>
+      <input id="revFotoInput" type="file" accept="image/*" capture="environment" onchange="onRevFoto(this)" />
+      <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <label class="chip-btn" style="cursor:pointer;">
+          🖼️ Escolher da galeria
+          <input id="revFotoGalleryInput" type="file" accept="image/*" class="hidden" onchange="onRevFoto(this)" />
+        </label>
+        <span class="small muted">Tire foto ou escolha a folha/romaneio para a IA preencher os campos.</span>
+      </div>
+      <div id="revFotoPrevRow" class="thumb-row hidden">
+        <img id="revFotoPrev" class="thumb" alt="Foto reversa" />
+        <button class="btn soft sm" style="flex:1;" id="btnAiReversaSheet" onclick="extractReversaSheetAi()">✨ Ler imagem e preencher campos</button>
+        <button class="btn outline sm" id="btnAiReversa" onclick="analyzeReversaAi()">🔍 Avaria</button>
+        <button class="icon-btn danger" onclick="clearRevFoto()" title="Remover">✕</button>
+      </div>
+    </div>
+
+    <div class="sec-head"><span>2. Produtos deste carregamento</span></div>
+    <div class="field">
+      <label>Cód. barras / reduzido</label>
+      <div class="input-row">
+        <input id="revCodigo" class="grow" placeholder="Escaneie ou digite" oninput="onRevCodeInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();smartRevBuscar();}" />
+        <button class="icon-btn hidden" id="revRescanBtn" onclick="scanForReversa()" title="Escanear novamente">▦</button>
+        <button class="btn soft" id="revBuscarBtn" onclick="smartRevBuscar()" style="min-width:110px;">▦ Buscar</button>
+      </div>
+      <span class="help">Com o campo vazio, <strong>Buscar</strong> abre a câmera para ler o código de barras. No computador, você também pode usar leitor USB.</span>
+      <div style="margin-top:6px;">
+        <button class="chip-btn" type="button" onclick="openCatalogPicker()">🔎 Escolher do catálogo (<span id="revCatCount">0</span>)</button>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label>🔒 Cód. reduzido</label><input id="revReduzido" readonly placeholder="Automático" class="mono" /></div>
+      <div class="field"><label>Quantidade</label><input id="revQtd" type="number" min="1" value="1" /></div>
+    </div>
+    <div class="field">
+      <label>🔒 Descrição do produto</label>
+      <input id="revDescricao" readonly placeholder="Escaneie ou busque no catálogo..." />
+      <span class="help" id="revLockHelp">Somente leitura na reversa. Para editar descrição ou código reduzido, use a aba Produtos.</span>
+    </div>
+    <div class="field">
+      <label>Motivo rápido</label>
+      <select id="revMotivoPreset" onchange="if(this.value){document.getElementById('revMotivo').value=this.value;}">
+        <option value="">Selecione um motivo...</option>
+        <option value="O cliente não solicitou">O cliente não solicitou</option>
+        <option value="Avaria / Embalagem danificada">Avaria / Embalagem danificada</option>
+        <option value="Produto vencido / Validade próxima">Produto vencido / Validade próxima</option>
+        <option value="Produto errado / Trocado">Produto errado / Trocado</option>
+        <option value="Falta / Divergência de entrega">Falta / Divergência de entrega</option>
+        <option value="Cliente fechado / Recusou receber">Cliente fechado / Recusou receber</option>
+      </select>
+    </div>
+    <div class="field"><label>Motivo / Observação *</label><textarea id="revMotivo" rows="2" placeholder="Descreva a avaria ou observação..."></textarea></div>
+    <button class="btn outline full" onclick="addRevItem()">+ Adicionar produto ao carregamento</button>
+    <div id="revItemsList" style="margin-top:10px;"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+      <button class="btn" style="flex:1;" onclick="saveRev()">Salvar reversa completa</button>
+      <button class="btn outline" onclick="copyCurrentRevText()">Copiar WhatsApp</button>
+      <button class="btn danger hidden" id="btnDelRev" onclick="deleteCurrentRev()">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PRODUTO -->
+<div id="prodModal" class="modal-back hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="prodModalTitle">Novo produto</h2>
+      <button class="icon-btn" onclick="closeModal('prodModal')">✕</button>
+    </div>
+    <div id="prodMetaOwner" class="alert ok hidden" style="padding:7px 10px;font-size:12px;"></div>
+    <input type="hidden" id="prodId" />
+    <div class="field">
+      <label>Código de barras (EAN)</label>
+      <div class="input-row">
+        <input id="prodEan" class="grow mono" placeholder="7891234567890" oninput="checkProdDup()" />
+        <button class="btn soft" onclick="scanForProdForm()">▦ Ler</button>
+      </div>
+    </div>
+    <div id="prodDupWarn" class="alert err hidden"></div>
+    <div class="field"><label>Código reduzido</label><input id="prodRed" class="mono" placeholder="3853" /></div>
+    <div class="field"><label>Descrição do produto *</label><input id="prodDesc" placeholder="Ex: Vassoura Nylon Reforçada" /></div>
+    <div id="prodErr" class="alert err hidden"></div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn" style="flex:1;" onclick="saveProd()">Salvar produto</button>
+      <button class="btn danger hidden" id="btnDelProd" onclick="deleteCurrentProd()">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ADMIN: CRIAR / EDITAR OPERADOR -->
+<div id="opModal" class="modal-back hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="opModalTitle">Novo operador</h2>
+      <button class="icon-btn" onclick="closeModal('opModal')">✕</button>
+    </div>
+    <input type="hidden" id="opModalId" />
+    <div id="opModalErr" class="alert err hidden"></div>
+    <div class="field"><label>Nome completo *</label><input id="opName" placeholder="Ex: João Silva" /></div>
+    <div class="grid-2">
+      <div class="field"><label>Usuário *</label><input id="opUser" placeholder="ex: joao" /></div>
+      <div class="field">
+        <label>Cargo</label>
+        <select id="opRole">
+          <option value="Conferente">Conferente</option>
+          <option value="Líder de Doca">Líder de Doca</option>
+          <option value="Operador">Operador</option>
+          <option value="Motorista">Motorista</option>
+          <option value="Administrador">Administrador</option>
+        </select>
+      </div>
+    </div>
+    <div class="field"><label>E-mail (opcional)</label><input id="opEmail" type="email" placeholder="email@empresa.com" /></div>
+    <div class="grid-2">
+      <div class="field"><label>Senha / PIN</label><input id="opPass" type="password" placeholder="Mín. 4 caracteres" /></div>
+      <div class="field"><label>Confirmar senha</label><input id="opPass2" type="password" placeholder="Repita a senha" /></div>
+    </div>
+    <span class="small muted" id="opPassHelp" style="display:block;margin-bottom:10px;"></span>
+    <div style="display:flex;gap:8px;">
+      <button class="btn" style="flex:1;" onclick="saveOperatorAdmin()">Salvar operador</button>
+      <button class="btn outline" onclick="closeModal('opModal')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CATALOGO PICKER -->
+<div id="catModal" class="modal-back hidden">
+  <div class="modal">
+    <div class="modal-head"><h2>Selecionar produto</h2><button class="icon-btn" onclick="closeModal('catModal')">✕</button></div>
+    <div class="field"><input id="catFilter" placeholder="Filtrar descrição, reduzido ou EAN..." oninput="renderCatalogPicker()" /></div>
+    <div id="catPickerList"></div>
+  </div>
+</div>
+
+<!-- MODAL PRODUTO NAO CADASTRADO -->
+<div id="unknownProdModal" class="modal-back hidden">
+  <div class="modal">
+    <div class="modal-head"><h2>Produto não cadastrado</h2><button class="icon-btn" onclick="closeModal('unknownProdModal')">✕</button></div>
+    <p class="small muted" id="unknownProdMsg"></p>
+    <div class="field"><label>Código de barras</label><input id="unkEan" readonly class="mono" /></div>
+    <div class="field"><label>Código reduzido</label><input id="unkRed" class="mono" placeholder="3853" /></div>
+    <div class="field"><label>Descrição do produto *</label><input id="unkDesc" placeholder="Descrição do novo produto" /></div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn" style="flex:1;" onclick="quickSaveUnknownProd()">Cadastrar e usar</button>
+      <button class="btn outline" onclick="closeModal('unknownProdModal')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL GUIA GOOGLE DRIVE + GEMINI -->
+<div id="guideModal" class="modal-back hidden">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-head"><h2>Conectar Google Drive + Planilha + Gemini</h2><button class="icon-btn" onclick="closeModal('guideModal')">✕</button></div>
+    <ol class="small" style="padding-left:18px;line-height:1.6;">
+      <li>Acesse <strong><a href="https://script.google.com" target="_blank" rel="noopener noreferrer">script.google.com</a></strong> logado na sua conta Google e clique em <strong>Novo projeto</strong>.</li>
+      <li>Apague tudo que estiver lá e cole o código abaixo. Clique em <strong>Salvar</strong>.</li>
+      <li>Clique em <strong>Configurações do projeto (engrenagem) → Propriedades do script → Adicionar propriedade</strong>: nome <code>GEMINI_API_KEY</code> e cole sua chave do Google AI Studio.</li>
+      <li>Clique em <strong>Implantar → Nova implantação → App da Web</strong> (ou <em>Gerenciar implantações → lápis → Nova versão</em>). Em <em>Executar como</em> escolha <strong>Eu</strong> e em <em>Quem pode acessar</em> escolha <strong>Qualquer pessoa</strong>. Copie a URL <code>.../exec</code>.</li>
+      <li>Cole a URL em <strong>Resumo &amp; Drive</strong> e clique em <strong>Salvar e testar</strong>.</li>
+    </ol>
+    <textarea id="appsScriptCodeBox" class="code-box" readonly></textarea>
+    <div style="display:flex;gap:8px;margin-top:10px;">
+      <button class="btn" style="flex:1;" onclick="copyAppsScript()">📋 Copiar código</button>
+      <button class="btn outline" onclick="closeModal('guideModal')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCANNER AO VIVO -->
+<div id="scannerOverlay" class="scanner-back hidden">
+  <div class="scanner-top">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="icon-btn" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.25);" onclick="closeScanner()">✕</button>
+      <strong id="scannerTitle">Escanear código de barras</strong>
+    </div>
+    <button id="torchBtn" class="icon-btn hidden" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.25);" onclick="toggleTorch()">🔦</button>
+  </div>
+  <div class="scanner-stage">
+    <video id="scannerVideo" autoplay playsinline muted></video>
+    <div class="scanner-frame"><div class="scanner-laser"></div></div>
+    <div id="scannerMsg" class="hidden" style="position:absolute;padding:16px;text-align:center;color:#fff;background:rgba(0,0,0,0.82);border-radius:14px;max-width:85%;"></div>
+  </div>
+  <div class="scanner-foot">
+    <div class="small">Aponte a câmera para EAN-13, EAN-8, UPC, Code 128, ITF ou QR Code</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+      <label class="btn outline" style="color:#fff;border-color:rgba(255,255,255,0.4);cursor:pointer;">
+        🖼️ Galeria / Foto
+        <input type="file" accept="image/*" class="hidden" onchange="decodeBarcodeFile(this)" />
+      </label>
+      <button class="btn soft" onclick="closeScanner()">Digitar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'docapro_web_v5';
+const DEFAULT_ADMIN = {
+  nome: 'Gearly Antonio',
+  usuario: 'admin',
+  cargo: 'Administrador',
+  email: 'gearly.antonio.103776@gmail.com'
+};
+
+const APPS_SCRIPT_CODE = [
+  '/**',
+  ' * DocaPro — Google Apps Script (Google Drive + Sheets + Gemini Proxy)',
+  ' * Configure GEMINI_API_KEY em: Configuracoes do projeto -> Propriedades do script',
+  ' */',
+  "var PASTA_NOME = 'DocaPro_Arquivos';",
+  "var PLANILHA_NOME = 'DocaPro_Registros';",
+  "var GEMINI_MODEL = 'gemini-3.5-flash-lite';",
+  '',
+  'function getOrCreateFolder() {',
+  '  var it = DriveApp.getFoldersByName(PASTA_NOME);',
+  '  return it.hasNext() ? it.next() : DriveApp.createFolder(PASTA_NOME);',
+  '}',
+  '',
+  'function ensureSheet(ss, name, headers) {',
+  '  var sh = ss.getSheetByName(name);',
+  '  if (!sh) {',
+  '    sh = ss.insertSheet(name);',
+  '    sh.appendRow(headers);',
+  "    sh.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#1d7a2d').setFontColor('#ffffff');",
+  '    sh.setFrozenRows(1);',
+  '  }',
+  '  return sh;',
+  '}',
+  '',
+  'function getOrCreateSheet() {',
+  '  var ss = null;',
+  '  try { ss = SpreadsheetApp.getActiveSpreadsheet(); } catch (e) { ss = null; }',
+  '  if (!ss) {',
+  '    var folder = getOrCreateFolder();',
+  '    var files = folder.getFilesByName(PLANILHA_NOME);',
+  '    if (files.hasNext()) ss = SpreadsheetApp.openById(files.next().getId());',
+  '    else { ss = SpreadsheetApp.create(PLANILHA_NOME); DriveApp.getFileById(ss.getId()).moveTo(folder); }',
+  '  }',
+  "  ensureSheet(ss, 'Recebimentos', ['Data', 'Bonus', 'Fornecedor', 'NF', 'Pix', 'LancadoPor', 'DriveLink', 'AtualizadoEm']);",
+  "  ensureSheet(ss, 'Reversas', ['Data', 'Horario', 'Carregamento', 'Frota', 'Motorista', 'Volumes', 'LancadoPor', 'Itens', 'FotoLink', 'AtualizadoEm']);",
+  "  ensureSheet(ss, 'Produtos', ['CodigoBarras', 'CodigoReduzido', 'Descricao', 'AtualizadoEm', 'CadastradoPor']);",
+  "  ensureSheet(ss, 'Operadores', ['Nome', 'Usuario', 'Cargo', 'Email', 'CadastradoEm']);",
+  '  return ss;',
+  '}',
+  '',
+  'function setupPlanilha() {',
+  '  var ss = getOrCreateSheet();',
+  "  Logger.log('Planilha pronta: ' + ss.getUrl());",
+  '}',
+  '',
+  'function callGemini(parts, jsonSchema) {',
+  "  var apiKey = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');",
+  "  if (!apiKey) throw new Error('GEMINI_API_KEY nao configurada nas Propriedades do Script.');",
+  "  var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODEL + ':generateContent';",
+  "  var cfg = jsonSchema ? { responseMimeType: 'application/json', responseSchema: jsonSchema } : {};",
+  '  var res = UrlFetchApp.fetch(url, {',
+  "    method: 'post', contentType: 'application/json', headers: { 'x-goog-api-key': apiKey },",
+  '    payload: JSON.stringify({ contents: [{ parts: parts }], generationConfig: cfg }), muteHttpExceptions: true',
+  '  });',
+  '  var data = JSON.parse(res.getContentText());',
+  "  if (res.getResponseCode() >= 400) throw new Error((data.error && data.error.message) || ('Erro HTTP ' + res.getResponseCode()));",
+  "  if (!data.candidates || !data.candidates.length || !data.candidates[0].content || !data.candidates[0].content.parts || !data.candidates[0].content.parts.length) throw new Error('Resposta vazia do Gemini.');",
+  '  var txt = data.candidates[0].content.parts[0].text;',
+  '  return jsonSchema ? JSON.parse(txt) : txt;',
+  '}',
+  '',
+  'function dataUrlToPart(dataUrl) {',
+  "  var m = String(dataUrl || '').match(/^data:(.*?);base64,(.*)$/);",
+  '  return m ? { inlineData: { mimeType: m[1], data: m[2] } } : null;',
+  '}',
+  '',
+  'function saveDataUrl(folder, dataUrl, fileName) {',
+  "  var m = String(dataUrl || '').match(/^data:(.*?);base64,(.*)$/);",
+  "  if (!m) return '';",
+  '  return folder.createFile(Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], fileName)).getUrl();',
+  '}',
+  '',
+  'function doGet(e) {',
+  '  try {',
+  "    var action = (e && e.parameter && e.parameter.action) || 'ping';",
+  '    var ss = getOrCreateSheet();',
+  "    if (action === 'ping') return json({ ok: true, status: 'conectado', modelo: GEMINI_MODEL, planilhaUrl: ss.getUrl(), pastaUrl: getOrCreateFolder().getUrl() });",
+  "    if (action === 'getProdutos') {",
+  "      var values = ss.getSheetByName('Produtos').getDataRange().getValues();",
+  '      var produtos = [];',
+  '      for (var i = 1; i < values.length; i++) {',
+  '        if (values[i][0] || values[i][1] || values[i][2]) {',
+  "          produtos.push({ codigoBarras: String(values[i][0] || ''), codigoReduzido: String(values[i][1] || ''), descricao: String(values[i][2] || ''), cadastradoPor: String(values[i][4] || '') });",
+  '        }',
+  '      }',
+  '      return json({ ok: true, produtos: produtos });',
+  '    }',
+  "    return json({ ok: false, error: 'Acao desconhecida' });",
+  '  } catch (err) { return json({ ok: false, error: String(err.message || err) }); }',
+  '}',
+  '',
+  'function doPost(e) {',
+  '  try {',
+  '    var body = JSON.parse(e.postData.contents);',
+  '    var now = new Date().toISOString();',
+  "    if (body.type === 'extractReceipt') {",
+  "      var parts = [{ text: 'Analise o recibo de descarga e/ou comprovante Pix. Se girada, gire mentalmente antes de ler. Extraia bonus (somente digitos), fornecedor, nota/NF, valorPix (numero decimal) e dataIso (YYYY-MM-DD). Use null se nao visivel.' }];",
+  '      var p1 = dataUrlToPart(body.reciboDataUrl); if (p1) parts.push(p1);',
+  '      var p2 = dataUrlToPart(body.pixDataUrl); if (p2) parts.push(p2);',
+  "      var schema = { type: 'OBJECT', properties: { bonus: { type: 'STRING', nullable: true }, fornecedor: { type: 'STRING', nullable: true }, nota: { type: 'STRING', nullable: true }, valorPix: { type: 'NUMBER', nullable: true }, dataIso: { type: 'STRING', nullable: true }, resumo: { type: 'STRING' } } };",
+  '      return json({ ok: true, data: callGemini(parts, schema) });',
+  '    }',
+  "    if (body.type === 'extractReversaSheet') {",
+  '      var ps = dataUrlToPart(body.fotoDataUrl);',
+  "      if (!ps) return json({ ok: false, error: 'Envie uma foto da folha da reversa ou romaneio.' });",
+  "      var revPrompt = 'Analise esta imagem de logistica reversa (Romaneio Simplificado, folha de reversa, etiqueta de produto ou foto de avaria). Se estiver de lado ou de cabeca para baixo, gire mentalmente para ler. Extraia em JSON: volumes (numero inteiro), carregamento (codigo numerico), frota (apenas os digitos, ex: de 7051-NXM0C84 extraia 7051), motorista (apenas nome completo sem codigo inicial), dataIso (YYYY-MM-DD), horario (HH:MM), motivo (se visivel), codigoBarras, codigoReduzido, descricaoProduto. Use null quando nao visivel.';",
+  "      var rsSheet = { type: 'OBJECT', properties: { volumes: { type: 'NUMBER', nullable: true }, carregamento: { type: 'STRING', nullable: true }, frota: { type: 'STRING', nullable: true }, motorista: { type: 'STRING', nullable: true }, dataIso: { type: 'STRING', nullable: true }, horario: { type: 'STRING', nullable: true }, motivo: { type: 'STRING', nullable: true }, codigoBarras: { type: 'STRING', nullable: true }, codigoReduzido: { type: 'STRING', nullable: true }, descricaoProduto: { type: 'STRING', nullable: true } } };",
+  '      return json({ ok: true, data: callGemini([{ text: revPrompt }, ps], rsSheet) });',
+  '    }',
+  "    if (body.type === 'analyzeReversa') {",
+  '      var pr = dataUrlToPart(body.fotoDataUrl);',
+  "      if (!pr) return json({ ok: false, error: 'Envie uma foto.' });",
+  "      return json({ ok: true, data: callGemini([{ text: 'Classifique a avaria/devolucao nesta foto e escreva uma observacao curta em portugues do Brasil.' }, pr], { type: 'OBJECT', properties: { motivoSugerido: { type: 'STRING' }, observacao: { type: 'STRING' } } }) });",
+  '    }',
+  "    if (body.type === 'dailyInsights') {",
+  "      return json({ ok: true, text: callGemini([{ text: 'Resuma em ate 5 topicos curtos em portugues do Brasil os dados operacionais do dia:\\n' + (body.contexto || '') }], null) });",
+  '    }',
+  '    var folder = getOrCreateFolder();',
+  '    var ss = getOrCreateSheet();',
+  "    if (body.type === 'recebimento') {",
+  '      var links = [];',
+  "      if (body.reciboDataUrl) links.push(saveDataUrl(folder, body.reciboDataUrl, 'RECIBO_' + (body.bonus || now) + '.jpg'));",
+  "      if (body.pixDataUrl) links.push(saveDataUrl(folder, body.pixDataUrl, 'PIX_' + (body.bonus || now) + (body.pixIsPdf ? '.pdf' : '.jpg')));",
+  "      var linkStr = links.join(' | ');",
+  "      ss.getSheetByName('Recebimentos').appendRow([body.dataIso || '', body.bonus || '', body.fornecedor || '', body.nota || '', body.valorPix || 0, body.lancadoPor || '', linkStr, now]);",
+  '      return json({ ok: true, link: linkStr });',
+  '    }',
+  "    if (body.type === 'reversa') {",
+  "      var rLink = body.fotoDataUrl ? saveDataUrl(folder, body.fotoDataUrl, 'REV_' + (body.carregamento || now) + '.jpg') : '';",
+  "      var itensTxt = (body.itens || []).map(function(i) { return i.codigoReduzido + ' ' + i.descricao + ' (' + i.quantidade + 'x: ' + i.motivo + ')'; }).join('; ');",
+  "      ss.getSheetByName('Reversas').appendRow([body.dataIso || '', body.horario || '', body.carregamento || '', body.frota || '', body.motorista || '', body.volumes || 1, body.lancadoPor || '', itensTxt, rLink, now]);",
+  '      return json({ ok: true, link: rLink });',
+  '    }',
+  "    if (body.type === 'produto') {",
+  "      ss.getSheetByName('Produtos').appendRow([body.codigoBarras || '', body.codigoReduzido || '', body.descricao || '', now, body.cadastradoPor || '']);",
+  '      return json({ ok: true });',
+  '    }',
+  "    if (body.type === 'operador') {",
+  "      ss.getSheetByName('Operadores').appendRow([body.nome || '', body.usuario || '', body.cargo || '', body.email || '', now]);",
+  '      return json({ ok: true });',
+  '    }',
+  "    return json({ ok: false, error: 'Tipo nao suportado' });",
+  '  } catch (err) { return json({ ok: false, error: String(err.message || err) }); }',
+  '}',
+  '',
+  'function json(obj) {',
+  '  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);',
+  '}'
+].join('\n');
+
+const OP_PALETTE = [
+  { bg: 'rgba(121,232,128,0.16)', fg: '#79e880', bd: 'rgba(121,232,128,0.4)' },
+  { bg: 'rgba(94,185,255,0.16)', fg: '#6fc3ff', bd: 'rgba(94,185,255,0.4)' },
+  { bg: 'rgba(245,186,66,0.16)', fg: '#f5ba42', bd: 'rgba(245,186,66,0.42)' },
+  { bg: 'rgba(196,139,255,0.16)', fg: '#caa0ff', bd: 'rgba(196,139,255,0.42)' },
+  { bg: 'rgba(255,138,165,0.16)', fg: '#ff96ae', bd: 'rgba(255,138,165,0.42)' },
+  { bg: 'rgba(92,225,212,0.16)', fg: '#62dfd3', bd: 'rgba(92,225,212,0.4)' }
+];
+
+let state = loadState();
+let currentTab = 'recebimento';
+let recFilter = 'today', revFilter = 'today';
+let recTempRecibo = null, recTempPix = null, recTempPixPdf = false;
+let revTempFoto = null, revItems = [], revMatchedProduto = null;
+let scannerStream = null, scannerRaf = null, scannerTimer = null, scannerTorch = false, scannerCallback = null;
+let zxingReader = null;
+
+function defaultState() {
+  return {
+    settings: { unitName: 'DocaPro', email: DEFAULT_ADMIN.email, scriptUrl: '', sheetUrl: '', theme: 'dark', autoSync: true, autoAi: false, activeUser: '' },
+    operadores: [], recebimentos: [], reversas: [], produtos: []
+  };
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('docapro_web_v4');
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw), d = defaultState();
+    return {
+      settings: Object.assign(d.settings, parsed.settings || {}),
+      operadores: Array.isArray(parsed.operadores) ? parsed.operadores : [],
+      recebimentos: Array.isArray(parsed.recebimentos) ? parsed.recebimentos : [],
+      reversas: Array.isArray(parsed.reversas) ? parsed.reversas : [],
+      produtos: Array.isArray(parsed.produtos) ? parsed.produtos : []
+    };
+  } catch { return defaultState(); }
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch { showToast('Armazenamento cheio! Faça um backup e limpe registros antigos.'); }
+}
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+function todayIso() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function nowTime() { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+function fmtMoney(v) { return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+function fmtDateBr(iso) { if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '-'; const p = iso.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+function initials(name) { return String(name || 'OP').trim().split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase(); }
+function shortName(full) { return String(full || 'Operador').split(' (')[0].trim(); }
+function opColor(key) {
+  const s = String(key || 'op');
+  let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  return OP_PALETTE[Math.abs(h) % OP_PALETTE.length];
+}
+function opTagHtml(label) {
+  const name = shortName(label || 'Operador');
+  const c = opColor(name);
+  const isLight = state.settings.theme === 'light';
+  const style = isLight
+    ? `background:${c.bg};color:#16301b;border:1px solid ${c.bd};`
+    : `background:${c.bg};color:${c.fg};border:1px solid ${c.bd};`;
+  return `<span class="op-tag" style="${style}">👤 ${esc(name)}</span>`;
+}
+function activeOpLabel() {
+  const op = getActiveOp();
+  return op ? op.nome + ' (' + op.cargo + ')' : 'Operador';
+}
+function canManageEntry(ownerUser) {
+  const op = getActiveOp();
+  if (!op) return false;
+  return isAdmin() || !ownerUser || ownerUser === op.usuario;
+}
+function populateOpFilter(selectId, list, fieldLabel, fieldUser) {
+  const sel = document.getElementById(selectId);
+  if (!sel) return;
+  const current = sel.value;
+  const map = new Map();
+  state.operadores.forEach(o => map.set(o.usuario, o.nome + (String(o.cargo).toLowerCase() === 'administrador' ? ' (Admin)' : '')));
+  list.forEach(it => {
+    const u = it[fieldUser] || shortName(it[fieldLabel]);
+    if (u && !map.has(u)) map.set(u, shortName(it[fieldLabel]));
+  });
+  let html = '<option value="">Todas as pessoas</option>';
+  map.forEach((label, val) => { html += `<option value="${esc(val)}">${esc(label)}</option>`; });
+  sel.innerHTML = html;
+  if (Array.from(sel.options).some(o => o.value === current)) sel.value = current;
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.remove('hidden');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add('hidden'), 3600);
+}
+function togglePass(id) { const el = document.getElementById(id); el.type = el.type === 'password' ? 'text' : 'password'; }
+
+// HASHING
+function randomHex(n) {
+  const a = new Uint8Array(n);
+  if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+  else for (let i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256);
+  return Array.from(a).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function fallbackHash(str) {
+  let h1 = 0xdeadbeef ^ str.length, h2 = 0x41c6ce57 ^ str.length;
+  for (let i = 0; i < str.length; i++) { const ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+}
+async function hashPassword(password, salt) {
+  if (window.crypto && crypto.subtle) {
+    const enc = new TextEncoder();
+    const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode(salt), iterations: 10000, hash: 'SHA-256' }, key, 256);
+    return 'pbkdf2:' + Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  let acc = salt + ':' + password;
+  for (let i = 0; i < 600; i++) acc = fallbackHash(acc + ':' + i);
+  return 'local:' + acc;
+}
+function getActiveOp() { return state.operadores.find(o => o.usuario === state.settings.activeUser) || null; }
+function isAdmin() { const op = getActiveOp(); return !!(op && String(op.cargo || '').toLowerCase() === 'administrador'); }
+function pendingSyncTotal() {
+  return state.recebimentos.filter(r => r.syncStatus !== 'SYNCED').length
+    + state.reversas.filter(r => r.syncStatus !== 'SYNCED').length
+    + state.produtos.filter(p => p.syncStatus !== 'SYNCED').length;
+}
+
+// THEME
+function applyTheme() {
+  const isLight = state.settings.theme === 'light';
+  document.documentElement.setAttribute('data-theme', isLight ? 'light' : 'dark');
+  const b1 = document.getElementById('themeBtn'), b2 = document.getElementById('sideThemeBtn');
+  if (b1) b1.textContent = isLight ? '🌙 Escuro' : '☀️ Claro';
+  if (b2) b2.textContent = isLight ? '🌙 Tema escuro' : '☀️ Tema claro';
+}
+function toggleTheme() { state.settings.theme = state.settings.theme === 'light' ? 'dark' : 'light'; saveState(); applyTheme(); renderAll(); }
+
+// AUTH
+function setAuthMode(mode) {
+  document.getElementById('authError').classList.add('hidden');
+  const isLogin = mode === 'login';
+  document.getElementById('authTabLogin').classList.toggle('active', isLogin);
+  document.getElementById('authTabReg').classList.toggle('active', !isLogin);
+  document.getElementById('authLoginForm').classList.toggle('hidden', !isLogin);
+  document.getElementById('authRegForm').classList.toggle('hidden', isLogin);
+}
+function showAuthError(msg) { const e = document.getElementById('authError'); e.textContent = msg; e.classList.remove('hidden'); }
+function renderAuth() {
+  const isFirst = state.operadores.length === 0;
+  const hasAdmin = state.operadores.some(o => String(o.cargo || '').toLowerCase() === 'administrador');
+  const roleSel = document.getElementById('regRole');
+  const adminOpt = Array.from(roleSel.options).find(o => o.value === 'Administrador');
+  if (adminOpt) adminOpt.disabled = hasAdmin;
+  document.getElementById('regNonAdminHint').classList.toggle('hidden', !hasAdmin);
+  document.getElementById('firstAdminHint').classList.toggle('hidden', !isFirst);
+  if (isFirst) {
+    setAuthMode('register');
+    document.getElementById('regName').value = DEFAULT_ADMIN.nome;
+    document.getElementById('regUser').value = DEFAULT_ADMIN.usuario;
+    roleSel.value = DEFAULT_ADMIN.cargo;
+    document.getElementById('regEmail').value = DEFAULT_ADMIN.email;
+  } else {
+    setAuthMode('login');
+    if (roleSel.value === 'Administrador') roleSel.value = 'Conferente';
+    document.getElementById('quickOpsWrap').classList.remove('hidden');
+    document.getElementById('quickOpsList').innerHTML = state.operadores.map(o => {
+      const adm = String(o.cargo || '').toLowerCase() === 'administrador';
+      return `<button class="chip-btn ${adm ? 'ok' : ''}" type="button" onclick="pickQuickOp('${esc(o.usuario)}')">${adm ? '👑 ' : '👤 '}${esc(o.nome)} (${esc(o.usuario)})</button>`;
+    }).join('');
+  }
+}
+function pickQuickOp(user) { document.getElementById('loginUser').value = user; document.getElementById('loginPass').focus(); }
+async function doRegister() {
+  const hasAdmin = state.operadores.some(o => String(o.cargo || '').toLowerCase() === 'administrador');
+  const nome = document.getElementById('regName').value.trim();
+  const usuario = document.getElementById('regUser').value.trim().toLowerCase();
+  let cargo = document.getElementById('regRole').value;
+  if (hasAdmin && cargo === 'Administrador') cargo = 'Conferente';
+  const email = document.getElementById('regEmail').value.trim();
+  const p1 = document.getElementById('regPass').value, p2 = document.getElementById('regPass2').value;
+  if (!nome || !usuario) return showAuthError('Informe nome completo e usuário.');
+  if (p1.length < 4) return showAuthError('A senha deve ter pelo menos 4 caracteres.');
+  if (p1 !== p2) return showAuthError('As senhas não coincidem.');
+  if (state.operadores.some(o => o.usuario === usuario)) return showAuthError('Esse usuário já está cadastrado.');
+  const salt = randomHex(16), hash = await hashPassword(p1, salt);
+  state.operadores.push({ id: Date.now(), nome, usuario, cargo, email, salt, hash, criadoEm: new Date().toISOString() });
+  state.settings.activeUser = usuario; saveState();
+  if (state.settings.scriptUrl) postAppsScript({ type: 'operador', nome, usuario, cargo, email }).catch(() => {});
+  document.getElementById('regPass').value = ''; document.getElementById('regPass2').value = '';
+  showToast('Bem-vindo, ' + nome + '!'); boot();
+}
+async function doLogin() {
+  const usuario = document.getElementById('loginUser').value.trim().toLowerCase();
+  const pass = document.getElementById('loginPass').value;
+  const op = state.operadores.find(o => o.usuario === usuario);
+  if (!op) return showAuthError('Usuário não encontrado.');
+  if ((await hashPassword(pass, op.salt)) !== op.hash) return showAuthError('Senha incorreta.');
+  state.settings.activeUser = op.usuario; saveState();
+  document.getElementById('loginPass').value = '';
+  showToast('Sessão iniciada: ' + op.nome); boot();
+}
+function doLogout() { state.settings.activeUser = ''; saveState(); boot(); }
+
+// ADMIN OPERATOR MANAGEMENT
+function openOpModal(id) {
+  if (!isAdmin()) return showToast('Somente Administrador pode gerenciar operadores.');
+  const op = id ? state.operadores.find(o => o.id === id) : null;
+  document.getElementById('opModalTitle').textContent = op ? 'Editar / Redefinir senha' : 'Novo operador';
+  document.getElementById('opModalId').value = op ? op.id : '';
+  document.getElementById('opName').value = op ? op.nome : '';
+  document.getElementById('opUser').value = op ? op.usuario : '';
+  document.getElementById('opUser').readOnly = !!op;
+  document.getElementById('opRole').value = op ? op.cargo : 'Conferente';
+  document.getElementById('opEmail').value = op ? (op.email || '') : '';
+  document.getElementById('opPass').value = ''; document.getElementById('opPass2').value = '';
+  document.getElementById('opPassHelp').textContent = op ? 'Deixe a senha em branco para manter a atual.' : 'Obrigatório definir uma senha com no mínimo 4 caracteres.';
+  document.getElementById('opModalErr').classList.add('hidden');
+  openModal('opModal');
+}
+async function saveOperatorAdmin() {
+  if (!isAdmin()) return;
+  const errEl = document.getElementById('opModalErr'); errEl.classList.add('hidden');
+  const idVal = document.getElementById('opModalId').value;
+  const nome = document.getElementById('opName').value.trim();
+  const usuario = document.getElementById('opUser').value.trim().toLowerCase();
+  const cargo = document.getElementById('opRole').value;
+  const email = document.getElementById('opEmail').value.trim();
+  const p1 = document.getElementById('opPass').value, p2 = document.getElementById('opPass2').value;
+  if (!nome || !usuario) { errEl.textContent = 'Informe nome e usuário.'; errEl.classList.remove('hidden'); return; }
+  if (idVal) {
+    const op = state.operadores.find(o => o.id === Number(idVal)); if (!op) return;
+    if (p1 || p2) {
+      if (p1.length < 4 || p1 !== p2) { errEl.textContent = 'Senhas devem coincidir e ter ao menos 4 caracteres.'; errEl.classList.remove('hidden'); return; }
+      op.salt = randomHex(16); op.hash = await hashPassword(p1, op.salt);
+    }
+    op.nome = nome; op.cargo = cargo; op.email = email;
+    saveState(); closeModal('opModal'); renderAll(); showToast('Operador atualizado!');
+  } else {
+    if (state.operadores.some(o => o.usuario === usuario)) { errEl.textContent = 'Usuário já existe.'; errEl.classList.remove('hidden'); return; }
+    if (p1.length < 4 || p1 !== p2) { errEl.textContent = 'Informe senha com mínimo 4 caracteres e confirme.'; errEl.classList.remove('hidden'); return; }
+    const salt = randomHex(16), hash = await hashPassword(p1, salt);
+    state.operadores.push({ id: Date.now(), nome, usuario, cargo, email, salt, hash, criadoEm: new Date().toISOString() });
+    saveState(); closeModal('opModal'); renderAll(); showToast('Operador cadastrado!');
+    if (state.settings.scriptUrl) postAppsScript({ type: 'operador', nome, usuario, cargo, email }).catch(() => {});
+  }
+}
+
+// NAV & MODALS
+function goTab(tab) {
+  currentTab = tab;
+  ['recebimento', 'reversa', 'produtos', 'resumo'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+    document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+    document.getElementById('snav-' + t).classList.toggle('active', t === tab);
+  });
+  renderAll();
+}
+function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+function handleDriveChipClick() {
+  if (state.settings.scriptUrl && pendingSyncTotal() > 0) syncAllPending();
+  else goTab('resumo');
+}
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (!document.getElementById('scannerOverlay').classList.contains('hidden')) closeScanner();
+    else ['recModal','revModal','prodModal','opModal','catModal','unknownProdModal','guideModal'].forEach(closeModal);
+  }
+});
+window.addEventListener('online', updateNetPill);
+window.addEventListener('offline', updateNetPill);
+function updateNetPill() {
+  const el = document.getElementById('netStatusPill'); if (!el) return;
+  const on = navigator.onLine;
+  el.className = 'pill ' + (on ? 'ok' : 'warn');
+  el.innerHTML = `<span class="dot"></span> ${on ? 'Online' : 'Offline'}`;
+}
+
+// APPS SCRIPT
+async function postAppsScript(payload) {
+  const url = (state.settings.scriptUrl || '').trim();
+  if (!url) return { ok: false, skipped: true };
+  const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+  return res.json();
+}
+async function testScriptConnection() {
+  const url = (state.settings.scriptUrl || '').trim();
+  if (!url) return showToast('Salvo localmente (sem URL do Apps Script).');
+  try {
+    const res = await fetch(url + (url.includes('?') ? '&' : '?') + 'action=ping');
+    const data = await res.json();
+    if (data.ok === true || data.status === 'conectado' || data.status === 'ok') {
+      if (data.planilhaUrl) state.settings.sheetUrl = data.planilhaUrl;
+      saveState(); renderAll(); showToast('Google Drive + Planilha + Gemini conectados!');
+    } else showToast('Erro no script: ' + (data.error || 'verifique a implantação.'));
+  } catch { showToast('Não foi possível conectar ao Apps Script. Confira a URL e o acesso "Qualquer pessoa".'); }
+}
+async function syncAllPending() {
+  if (!state.settings.scriptUrl) { goTab('resumo'); return showToast('Configure a URL do Apps Script primeiro.'); }
+  showToast('Sincronizando pendências com o Google Drive...');
+  let ok = 0, err = 0;
+  for (const r of state.recebimentos.filter(x => x.syncStatus !== 'SYNCED')) {
+    try { const res = await postAppsScript(Object.assign({ type: 'recebimento' }, r)); if (res.ok) { r.syncStatus = 'SYNCED'; ok++; } else err++; } catch { err++; }
+  }
+  for (const r of state.reversas.filter(x => x.syncStatus !== 'SYNCED')) {
+    try { const res = await postAppsScript(Object.assign({ type: 'reversa' }, r)); if (res.ok) { r.syncStatus = 'SYNCED'; ok++; } else err++; } catch { err++; }
+  }
+  for (const p of state.produtos.filter(x => x.syncStatus !== 'SYNCED')) {
+    try { const res = await postAppsScript({ type: 'produto', codigoBarras: p.codigoBarras, codigoReduzido: p.codigoReduzido, descricao: p.descricao, cadastradoPor: p.cadastradoPor || '' }); if (res.ok) { p.syncStatus = 'SYNCED'; ok++; } else err++; } catch { err++; }
+  }
+  saveState(); renderAll();
+  showToast(ok === 0 && err === 0 ? 'Tudo já está sincronizado no Drive!' : `Drive: ${ok} enviado(s), ${err} falha(s).`);
+}
+
+// RECEBIMENTO
+function fileToCompressedDataUrl(file, maxSize) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (file.type === 'application/pdf') return resolve(reader.result);
+      const img = new Image();
+      img.onload = () => {
+        const s = Math.min(1, maxSize / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * s)); c.height = Math.max(1, Math.round(img.height * s));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL('image/jpeg', 0.78));
+      };
+      img.onerror = () => resolve(reader.result);
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function setRecFilter(mode) {
+  recFilter = mode;
+  document.getElementById('recFilterToday').classList.toggle('active', mode === 'today');
+  document.getElementById('recFilterAll').classList.toggle('active', mode === 'all');
+  renderRecebimentos();
+}
+function openRecModal(id) {
+  document.getElementById('recFotoInput').value = ''; document.getElementById('recPixInput').value = '';
+  const item = id ? state.recebimentos.find(r => r.id === id) : null;
+  document.getElementById('recModalTitle').textContent = item ? 'Editar bônus ' + item.bonus : 'Novo bônus';
+  document.getElementById('recId').value = item ? item.id : '';
+  document.getElementById('recData').value = item ? item.dataIso : todayIso();
+  document.getElementById('recBonus').value = item ? item.bonus : '';
+  document.getElementById('recForn').value = item ? item.fornecedor : '';
+  document.getElementById('recNota').value = item ? item.nota : '';
+  document.getElementById('recPix').value = item ? item.valorPix : '';
+  recTempRecibo = item ? item.reciboDataUrl || null : null;
+  recTempPix = item ? item.pixDataUrl || null : null;
+  recTempPixPdf = !!(item && item.pixIsPdf);
+  const ownerBox = document.getElementById('recMetaOwner');
+  if (item) {
+    ownerBox.textContent = `Enviado por: ${item.lancadoPor || 'Operador'}` + (item.editadoPor ? ` · Editado por: ${item.editadoPor}` : '');
+    ownerBox.classList.remove('hidden');
+  } else {
+    ownerBox.textContent = `Registrando como: ${activeOpLabel()}`;
+    ownerBox.classList.remove('hidden');
+  }
+  const forns = Array.from(new Set(state.recebimentos.map(r => r.fornecedor).filter(Boolean))).sort();
+  document.getElementById('fornSuggestions').innerHTML = forns.map(f => `<option value="${esc(f)}">`).join('');
+  document.getElementById('btnDelRec').classList.toggle('hidden', !item || !canManageEntry(item.lancadoPorUsuario));
+  document.getElementById('btnPrintBonus').classList.toggle('hidden', !item);
+  document.getElementById('bonusDupWarn').classList.add('hidden');
+  updateRecPreview(); openModal('recModal');
+}
+function checkDupBonus() {
+  const b = document.getElementById('recBonus').value.trim();
+  const id = Number(document.getElementById('recId').value || 0);
+  const dup = b ? state.recebimentos.find(r => r.id !== id && r.bonus.trim() === b) : null;
+  const el = document.getElementById('bonusDupWarn');
+  if (dup) { el.textContent = `Atenção: o bônus ${b} já foi lançado para ${dup.fornecedor} em ${fmtDateBr(dup.dataIso)}.`; el.classList.remove('hidden'); }
+  else el.classList.add('hidden');
+}
+async function onRecFile(input, kind) {
+  const file = input.files && input.files[0]; if (!file) return;
+  const dataUrl = await fileToCompressedDataUrl(file, 1000);
+  if (kind === 'recibo') recTempRecibo = dataUrl;
+  else { recTempPix = dataUrl; recTempPixPdf = file.type === 'application/pdf'; }
+  updateRecPreview();
+  if (state.settings.autoAi && state.settings.scriptUrl && (recTempRecibo || (recTempPix && !recTempPixPdf))) extractReceiptAi();
+}
+function clearRecFiles() { recTempRecibo = null; recTempPix = null; recTempPixPdf = false; document.getElementById('recFotoInput').value = ''; document.getElementById('recPixInput').value = ''; updateRecPreview(); }
+function updateRecPreview() {
+  const f = document.getElementById('recFotoPrev'), p = document.getElementById('recPixPrev'), pp = document.getElementById('recPixPdfPrev');
+  f.classList.toggle('hidden', !recTempRecibo); if (recTempRecibo) f.src = recTempRecibo;
+  p.classList.toggle('hidden', !(recTempPix && !recTempPixPdf)); if (recTempPix && !recTempPixPdf) p.src = recTempPix;
+  pp.classList.toggle('hidden', !(recTempPix && recTempPixPdf));
+  document.getElementById('recPreviewRow').classList.toggle('hidden', !recTempRecibo && !recTempPix);
+}
+async function extractReceiptAi() {
+  if (!state.settings.scriptUrl) return showToast('Configure o Google Apps Script em Resumo & Drive para usar o Gemini.');
+  if (!recTempRecibo && (!recTempPix || recTempPixPdf)) return showToast('Anexe uma imagem do recibo ou comprovante Pix.');
+  const btn = document.getElementById('btnAiReceipt'); btn.disabled = true; btn.textContent = 'Lendo com Gemini...';
+  try {
+    const res = await postAppsScript({ type: 'extractReceipt', reciboDataUrl: recTempRecibo, pixDataUrl: recTempPixPdf ? null : recTempPix });
+    if (!res.ok) throw new Error(res.error || 'Falha na leitura');
+    const d = res.data || {};
+    if (d.bonus) document.getElementById('recBonus').value = d.bonus;
+    if (d.fornecedor) document.getElementById('recForn').value = d.fornecedor;
+    if (d.nota) document.getElementById('recNota').value = d.nota;
+    if (d.valorPix != null && Number(d.valorPix) > 0) document.getElementById('recPix').value = Number(d.valorPix).toFixed(2);
+    if (d.dataIso && /^\d{4}-\d{2}-\d{2}$/.test(d.dataIso)) document.getElementById('recData').value = d.dataIso;
+    checkDupBonus(); showToast('Campos preenchidos automaticamente!');
+  } catch (e) { showToast('Erro ao ler com IA: ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = '✨ Preencher campos automaticamente'; }
+}
+function saveRec() {
+  const bonus = document.getElementById('recBonus').value.trim();
+  const fornecedor = document.getElementById('recForn').value.trim();
+  const nota = document.getElementById('recNota').value.trim();
+  const dataIso = document.getElementById('recData').value || todayIso();
+  const valorPix = parseFloat(String(document.getElementById('recPix').value).replace(',', '.')) || 0;
+  if (!bonus || !fornecedor) return showToast('Informe o número do bônus e o fornecedor.');
+  const op = getActiveOp();
+  const idVal = document.getElementById('recId').value;
+  const existing = idVal ? state.recebimentos.find(r => r.id === Number(idVal)) : null;
+  const obj = {
+    id: existing ? existing.id : Date.now(),
+    dataIso, bonus, fornecedor, nota, valorPix,
+    lancadoPor: existing ? existing.lancadoPor : activeOpLabel(),
+    lancadoPorUsuario: existing ? (existing.lancadoPorUsuario || '') : (op ? op.usuario : ''),
+    editadoPor: existing ? activeOpLabel() : '',
+    reciboDataUrl: recTempRecibo, pixDataUrl: recTempPix, pixIsPdf: recTempPixPdf,
+    syncStatus: state.settings.scriptUrl ? 'PENDING' : 'LOCAL'
+  };
+  if (existing) { const idx = state.recebimentos.findIndex(r => r.id === obj.id); if (idx >= 0) state.recebimentos[idx] = obj; }
+  else state.recebimentos.unshift(obj);
+  saveState(); closeModal('recModal'); renderAll(); showToast('Bônus salvo!');
+  if (state.settings.scriptUrl && state.settings.autoSync) {
+    postAppsScript(Object.assign({ type: 'recebimento' }, obj)).then(r => { if (r.ok) { obj.syncStatus = 'SYNCED'; saveState(); renderAll(); } }).catch(() => {});
+  }
+}
+function printCurrentBonus() {
+  const id = Number(document.getElementById('recId').value);
+  const r = state.recebimentos.find(x => x.id === id); if (!r) return;
+  document.getElementById('bpMeta').textContent = `${state.settings.unitName} · ${fmtDateBr(r.dataIso)} · Enviado por: ${r.lancadoPor}`;
+  document.getElementById('bpDetails').innerHTML = `<strong>Bônus:</strong> ${esc(r.bonus)} &nbsp;|&nbsp; <strong>Fornecedor:</strong> ${esc(r.fornecedor)}<br><strong>NF/Recibo:</strong> ${esc(r.nota || '-')} &nbsp;|&nbsp; <strong>Valor Pix:</strong> ${fmtMoney(r.valorPix)}`;
+  const ri = document.getElementById('bpReciboImg'), pi = document.getElementById('bpPixImg');
+  ri.style.display = r.reciboDataUrl ? 'block' : 'none'; if (r.reciboDataUrl) ri.src = r.reciboDataUrl;
+  pi.style.display = r.pixDataUrl && !r.pixIsPdf ? 'block' : 'none'; if (r.pixDataUrl && !r.pixIsPdf) pi.src = r.pixDataUrl;
+  document.body.classList.add('printing-bonus'); window.print();
+  setTimeout(() => document.body.classList.remove('printing-bonus'), 400);
+}
+function deleteCurrentRec() {
+  const id = Number(document.getElementById('recId').value);
+  const item = state.recebimentos.find(r => r.id === id);
+  if (!item) return;
+  if (!canManageEntry(item.lancadoPorUsuario)) return showToast('Somente o Administrador ou quem enviou pode excluir.');
+  if (!confirm('Excluir este bônus?')) return;
+  state.recebimentos = state.recebimentos.filter(r => r.id !== id);
+  saveState(); closeModal('recModal'); renderAll(); showToast('Bônus excluído.');
+}
+function renderRecebimentos() {
+  const today = todayIso(), op = getActiveOp();
+  populateOpFilter('recOpFilter', state.recebimentos, 'lancadoPor', 'lancadoPorUsuario');
+  const opFilterVal = document.getElementById('recOpFilter').value;
+  const q = (document.getElementById('recSearch').value || '').trim().toLowerCase();
+  document.getElementById('recHeaderMeta').textContent = [state.settings.unitName, op ? (isAdmin() ? '👑 ' : '') + op.nome : '', fmtDateBr(today)].filter(Boolean).join(' · ');
+  const match = r => {
+    const okQ = !q || String(r.bonus).toLowerCase().includes(q) || String(r.fornecedor).toLowerCase().includes(q) || String(r.nota).toLowerCase().includes(q) || String(r.lancadoPor).toLowerCase().includes(q);
+    const okOp = !opFilterVal || r.lancadoPorUsuario === opFilterVal || shortName(r.lancadoPor) === opFilterVal;
+    return okQ && okOp;
+  };
+  const allToday = state.recebimentos.filter(r => r.dataIso === today);
+  const totalPix = allToday.reduce((s, r) => s + Number(r.valorPix || 0), 0);
+  document.getElementById('heroPixTotal').textContent = fmtMoney(totalPix);
+  document.getElementById('heroPixCount').textContent = allToday.length === 0 ? 'Nenhum bônus lançado hoje' : `${allToday.length} bônus lançado(s) hoje`;
+  const todayFiltered = allToday.filter(match);
+  const olderFiltered = state.recebimentos.filter(r => r.dataIso !== today).filter(match);
+  document.getElementById('recListTitle').textContent = recFilter === 'today' ? 'Bônus do dia' : 'Bônus (todos os dias)';
+  document.getElementById('recTodayCount').textContent = recFilter === 'today' ? todayFiltered.length : (todayFiltered.length + olderFiltered.length);
+  document.getElementById('recOlderCount').textContent = olderFiltered.length;
+  document.getElementById('recOlderWrap').classList.toggle('hidden', recFilter === 'all' || olderFiltered.length === 0);
+  const rowHtml = r => `
+    <div class="row-card" onclick="openRecModal(${r.id})">
+      <div class="row-main">
+        <div class="row-title">Bônus ${esc(r.bonus)} · ${esc(r.fornecedor)}</div>
+        <div class="row-sub"><span>${fmtDateBr(r.dataIso)} · NF ${esc(r.nota || '-')}</span>${opTagHtml(r.lancadoPor)}</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-weight:800;color:var(--primary);">${fmtMoney(r.valorPix)}</div>
+        <span class="pill ${r.syncStatus === 'SYNCED' ? 'ok' : ''}">${r.syncStatus === 'SYNCED' ? 'Drive ✓' : (r.syncStatus === 'PENDING' ? 'Pendente' : 'Local')}</span>
+      </div>
+    </div>`;
+  const mainArr = recFilter === 'today' ? todayFiltered : state.recebimentos.filter(match);
+  document.getElementById('recTodayList').innerHTML = mainArr.length ? mainArr.map(rowHtml).join('') : '<div class="empty"><strong>Nenhum bônus encontrado.</strong>Clique em + Novo bônus para registrar o recebimento.</div>';
+  document.getElementById('recOlderList').innerHTML = olderFiltered.map(rowHtml).join('');
+}
+
+// BARCODE
+function findProductByCode(raw, allowReduzido) {
+  const code = String(raw || '').trim(); if (!code) return null;
+  let found = state.produtos.find(p => String(p.codigoBarras || '').trim() === code);
+  if (found) return found;
+  if (/^\d+$/.test(code)) {
+    if (code.length === 12) { found = state.produtos.find(p => String(p.codigoBarras || '').trim() === '0' + code); if (found) return found; }
+    const stripped = code.replace(/^0+/, '');
+    if (stripped && stripped !== code) { found = state.produtos.find(p => String(p.codigoBarras || '').trim() === stripped); if (found) return found; }
+  }
+  return allowReduzido ? (state.produtos.find(p => String(p.codigoReduzido || '').trim() === code) || null) : null;
+}
+async function openBarcodeScanner(title, onResult) {
+  scannerCallback = onResult; scannerTorch = false;
+  document.getElementById('scannerTitle').textContent = title || 'Escanear código de barras';
+  document.getElementById('scannerMsg').classList.add('hidden'); document.getElementById('torchBtn').classList.add('hidden');
+  document.getElementById('scannerOverlay').classList.remove('hidden');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return showScannerMsg('Câmera indisponível neste navegador. Use "Galeria / Foto" ou digite o código.');
+  try {
+    scannerStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+    const video = document.getElementById('scannerVideo'); video.srcObject = scannerStream; await video.play();
+    const track = scannerStream.getVideoTracks()[0];
+    if (track && track.getCapabilities && track.getCapabilities().torch) document.getElementById('torchBtn').classList.remove('hidden');
+    if ('BarcodeDetector' in window) {
+      const det = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'qr_code'] });
+      const tick = async () => {
+        if (!scannerStream) return;
+        try { const codes = await det.detect(video); if (codes && codes.length && codes[0].rawValue) return finishScan(codes[0].rawValue); } catch {}
+        scannerTimer = setTimeout(() => { scannerRaf = requestAnimationFrame(tick); }, 180);
+      };
+      tick();
+    } else {
+      showScannerMsg('Carregando leitor alternativo...');
+      if (await ensureZxingScript() && window.ZXing && ZXing.BrowserMultiFormatReader) {
+        document.getElementById('scannerMsg').classList.add('hidden');
+        zxingReader = new ZXing.BrowserMultiFormatReader();
+        zxingReader.decodeFromVideoElementContinuously(video, (r) => { if (r && r.getText) finishScan(r.getText()); });
+      } else showScannerMsg('Use "Galeria / Foto" ou digite o código.');
+    }
+  } catch { showScannerMsg('Permissão de câmera negada ou indisponível. Use "Galeria / Foto" ou digite.'); }
+}
+function showScannerMsg(t) { const el = document.getElementById('scannerMsg'); el.textContent = t; el.classList.remove('hidden'); }
+function ensureZxingScript() {
+  return new Promise(res => {
+    if (window.ZXing) return res(true);
+    const s = document.createElement('script'); s.src = 'https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';
+    s.onload = () => res(true); s.onerror = () => res(false); document.head.appendChild(s);
+  });
+}
+async function decodeBarcodeFile(input) {
+  const file = input.files && input.files[0]; input.value = ''; if (!file) return;
+  try {
+    if ('BarcodeDetector' in window) {
+      const bmp = await createImageBitmap(file);
+      const det = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'qr_code'] });
+      const codes = await det.detect(bmp);
+      if (codes && codes.length && codes[0].rawValue) return finishScan(codes[0].rawValue);
+    }
+    if (await ensureZxingScript() && window.ZXing) {
+      const reader = new ZXing.BrowserMultiFormatReader(), url = URL.createObjectURL(file);
+      try { const r = await reader.decodeFromImageUrl(url); if (r && r.getText) return finishScan(r.getText()); }
+      finally { URL.revokeObjectURL(url); }
+    }
+    showToast('Nenhum código de barras encontrado na imagem.');
+  } catch { showToast('Não foi possível ler a imagem.'); }
+}
+async function toggleTorch() { const track = scannerStream && scannerStream.getVideoTracks()[0]; if (!track) return; scannerTorch = !scannerTorch; try { await track.applyConstraints({ advanced: [{ torch: scannerTorch }] }); } catch {} }
+function finishScan(raw) { const code = String(raw || '').trim(), cb = scannerCallback; if (navigator.vibrate) navigator.vibrate(75); closeScanner(); if (cb && code) cb(code); }
+function closeScanner() {
+  clearTimeout(scannerTimer); cancelAnimationFrame(scannerRaf);
+  if (zxingReader) { try { zxingReader.reset(); } catch {} zxingReader = null; }
+  if (scannerStream) { scannerStream.getTracks().forEach(t => t.stop()); scannerStream = null; }
+  document.getElementById('scannerVideo').srcObject = null;
+  document.getElementById('scannerOverlay').classList.add('hidden');
+}
+
+// REVERSA
+function setRevFilter(mode) {
+  revFilter = mode;
+  document.getElementById('revFilterToday').classList.toggle('active', mode === 'today');
+  document.getElementById('revFilterAll').classList.toggle('active', mode === 'all');
+  renderReversas();
+}
+function openRevModal(id) {
+  document.getElementById('revFotoInput').value = ''; document.getElementById('revFotoGalleryInput').value = '';
+  const item = id ? state.reversas.find(r => r.id === id) : null;
+  document.getElementById('revModalTitle').textContent = item ? 'Editar reversa ' + item.carregamento : 'Nova reversa';
+  document.getElementById('revId').value = item ? item.id : '';
+  document.getElementById('revVol').value = item ? item.volumes : 1;
+  document.getElementById('revCarr').value = item ? item.carregamento : '';
+  document.getElementById('revFrota').value = item ? item.frota : '';
+  document.getElementById('revMot').value = item ? item.motorista : '';
+  document.getElementById('revData').value = item ? item.dataIso : todayIso();
+  document.getElementById('revHora').value = item ? item.horario : nowTime();
+  revTempFoto = item ? item.fotoDataUrl || null : null;
+  revItems = item ? JSON.parse(JSON.stringify(item.itens || [])) : [];
+  const ownerBox = document.getElementById('revMetaOwner');
+  ownerBox.textContent = item ? (`Enviado por: ${item.lancadoPor || 'Operador'}` + (item.editadoPor ? ` · Editado por: ${item.editadoPor}` : '')) : `Registrando como: ${activeOpLabel()}`;
+  ownerBox.classList.remove('hidden');
+  document.getElementById('revCodigo').value = ''; document.getElementById('revQtd').value = '1';
+  document.getElementById('revMotivo').value = ''; document.getElementById('revMotivoPreset').value = '';
+  document.getElementById('revCatCount').textContent = state.produtos.length;
+  document.getElementById('btnDelRev').classList.toggle('hidden', !item || !canManageEntry(item.lancadoPorUsuario));
+  clearRevMatched(); syncRevBuscarBtn(); updateRevFotoPrev(); renderRevItems(); openModal('revModal');
+}
+function syncRevBuscarBtn() {
+  const hasVal = !!document.getElementById('revCodigo').value.trim();
+  document.getElementById('revRescanBtn').classList.toggle('hidden', !hasVal);
+  document.getElementById('revBuscarBtn').textContent = hasVal ? '🔍 Buscar' : '▦ Buscar';
+}
+function smartRevBuscar() { const code = document.getElementById('revCodigo').value.trim(); if (!code) scanForReversa(); else lookupRevProduct(false); }
+function onRevCodeInput() {
+  syncRevBuscarBtn(); if (!revMatchedProduto) return;
+  const v = document.getElementById('revCodigo').value.trim();
+  if (v !== String(revMatchedProduto.codigoBarras || '') && v !== String(revMatchedProduto.codigoReduzido || '')) clearRevMatched();
+}
+function clearRevMatched() {
+  revMatchedProduto = null;
+  const r = document.getElementById('revReduzido'), d = document.getElementById('revDescricao');
+  r.value = ''; d.value = ''; r.classList.remove('locked-ok'); d.classList.remove('locked-ok');
+  document.getElementById('revLockHelp').textContent = 'Somente leitura na reversa. Para editar descrição ou código reduzido, use a aba Produtos.';
+}
+function applyRevProduct(p) {
+  revMatchedProduto = p;
+  document.getElementById('revCodigo').value = p.codigoBarras || p.codigoReduzido || '';
+  const r = document.getElementById('revReduzido'), d = document.getElementById('revDescricao');
+  r.value = p.codigoReduzido || ''; d.value = p.descricao || ''; r.classList.add('locked-ok'); d.classList.add('locked-ok');
+  document.getElementById('revLockHelp').textContent = 'Carregado do catálogo (somente leitura na reversa).';
+  syncRevBuscarBtn(); showToast('Produto encontrado: ' + p.descricao);
+}
+function lookupRevProduct(fromScanner) {
+  const code = document.getElementById('revCodigo').value.trim();
+  if (!code) return scanForReversa();
+  const found = findProductByCode(code, !fromScanner);
+  if (found) applyRevProduct(found);
+  else {
+    clearRevMatched();
+    document.getElementById('unkEan').value = code; document.getElementById('unkRed').value = ''; document.getElementById('unkDesc').value = '';
+    document.getElementById('unknownProdMsg').textContent = `O código "${code}" não está no catálogo. Cadastre como novo produto para preencher automaticamente:`;
+    openModal('unknownProdModal');
+  }
+}
+function scanForReversa() { openBarcodeScanner('Escanear produto (Reversa)', (code) => { document.getElementById('revCodigo').value = code; lookupRevProduct(true); }); }
+function quickSaveUnknownProd() {
+  const codigoBarras = document.getElementById('unkEan').value.trim();
+  const codigoReduzido = document.getElementById('unkRed').value.trim();
+  const descricao = document.getElementById('unkDesc').value.trim();
+  if (!descricao) return showToast('Informe a descrição do novo produto.');
+  const op = getActiveOp();
+  const p = { id: Date.now(), codigoBarras, codigoReduzido, descricao, cadastradoPor: activeOpLabel(), cadastradoPorUsuario: op ? op.usuario : '', syncStatus: state.settings.scriptUrl ? 'PENDING' : 'LOCAL' };
+  state.produtos.push(p); saveState();
+  document.getElementById('revCatCount').textContent = state.produtos.length;
+  closeModal('unknownProdModal'); applyRevProduct(p); renderProdutos();
+  if (state.settings.scriptUrl && state.settings.autoSync) postAppsScript({ type: 'produto', codigoBarras, codigoReduzido, descricao, cadastradoPor: p.cadastradoPor }).then(r => { if (r.ok) { p.syncStatus = 'SYNCED'; saveState(); renderAll(); } }).catch(() => {});
+}
+async function onRevFoto(input) {
+  const file = input.files && input.files[0]; if (!file) return;
+  revTempFoto = await fileToCompressedDataUrl(file, 1400); updateRevFotoPrev();
+  if (state.settings.autoAi && state.settings.scriptUrl) extractReversaSheetAi();
+}
+function clearRevFoto() { revTempFoto = null; document.getElementById('revFotoInput').value = ''; document.getElementById('revFotoGalleryInput').value = ''; updateRevFotoPrev(); }
+function updateRevFotoPrev() { document.getElementById('revFotoPrevRow').classList.toggle('hidden', !revTempFoto); if (revTempFoto) document.getElementById('revFotoPrev').src = revTempFoto; }
+async function extractReversaSheetAi() {
+  if (!state.settings.scriptUrl) return showToast('Configure o Apps Script em Resumo & Drive para usar o Gemini.');
+  if (!revTempFoto) return showToast('Anexe uma foto primeiro.');
+  const btn = document.getElementById('btnAiReversaSheet'); btn.disabled = true; btn.textContent = 'Lendo com Gemini...';
+  try {
+    const res = await postAppsScript({ type: 'extractReversaSheet', fotoDataUrl: revTempFoto });
+    if (!res.ok) throw new Error(res.error || 'Erro ao ler imagem');
+    const d = res.data || {}, preenchidos = [];
+    if (d.volumes != null && parseInt(d.volumes, 10) > 0) { document.getElementById('revVol').value = parseInt(d.volumes, 10); preenchidos.push('Volumes'); }
+    if (d.carregamento) { document.getElementById('revCarr').value = String(d.carregamento).trim(); preenchidos.push('Carregamento'); }
+    if (d.frota) { const fStr = String(d.frota).trim(), fNum = fStr.match(/\b(\d{3,6})\b/); document.getElementById('revFrota').value = fNum ? fNum[1] : fStr; preenchidos.push('Frota'); }
+    if (d.motorista) { const mStr = String(d.motorista).replace(/^\d+[\-\/\s]+\d*\s*/, '').trim(); document.getElementById('revMot').value = mStr || String(d.motorista).trim(); preenchidos.push('Motorista'); }
+    if (d.dataIso && /^\d{4}-\d{2}-\d{2}$/.test(String(d.dataIso).trim())) { document.getElementById('revData').value = String(d.dataIso).trim(); preenchidos.push('Data'); }
+    if (d.horario) { const hm = String(d.horario).match(/(\d{2}:\d{2})/); if (hm) { document.getElementById('revHora').value = hm[1]; preenchidos.push('Horário'); } }
+    if (d.motivo) { document.getElementById('revMotivo').value = String(d.motivo).trim(); preenchidos.push('Motivo'); }
+    const codeCandidate = String(d.codigoBarras || d.codigoReduzido || '').trim();
+    if (codeCandidate) {
+      const found = findProductByCode(codeCandidate, true);
+      if (found) { applyRevProduct(found); preenchidos.push('Produto'); }
+      else { document.getElementById('revCodigo').value = codeCandidate; syncRevBuscarBtn(); preenchidos.push('Código'); }
+    }
+    showToast(preenchidos.length ? 'Preenchido pela IA: ' + preenchidos.join(', ') + '.' : 'Não foi possível identificar campos legíveis nesta foto.');
+  } catch (e) { showToast('Erro ao ler imagem com IA: ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = '✨ Ler imagem e preencher campos'; }
+}
+async function analyzeReversaAi() {
+  if (!state.settings.scriptUrl) return showToast('Configure o Apps Script em Resumo & Drive para usar o Gemini.');
+  if (!revTempFoto) return showToast('Anexe uma foto primeiro.');
+  const btn = document.getElementById('btnAiReversa'); btn.disabled = true; btn.textContent = 'Analisando...';
+  try {
+    const res = await postAppsScript({ type: 'analyzeReversa', fotoDataUrl: revTempFoto });
+    if (!res.ok) throw new Error(res.error || 'Erro');
+    const d = res.data || {};
+    document.getElementById('revMotivo').value = [d.motivoSugerido, d.observacao].filter(Boolean).join(' — ');
+    showToast('Foto analisada pela IA!');
+  } catch (e) { showToast('Erro na IA: ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = '🔍 Avaria'; }
+}
+function openCatalogPicker() { document.getElementById('catFilter').value = ''; renderCatalogPicker(); openModal('catModal'); }
+function renderCatalogPicker() {
+  const q = document.getElementById('catFilter').value.trim().toLowerCase();
+  const list = state.produtos.filter(p => !q || p.descricao.toLowerCase().includes(q) || (p.codigoReduzido || '').toLowerCase().includes(q) || (p.codigoBarras || '').toLowerCase().includes(q));
+  document.getElementById('catPickerList').innerHTML = list.length
+    ? list.map(p => `<div class="row-card" onclick="selectCatalogProd(${p.id})"><div class="row-main"><div class="row-title">${esc(p.descricao)}</div><div class="row-sub mono">Red: ${esc(p.codigoReduzido || '-')} · EAN: ${esc(p.codigoBarras || '-')}</div></div></div>`).join('')
+    : '<div class="empty"><strong>Nenhum produto encontrado.</strong></div>';
+}
+function selectCatalogProd(id) { const p = state.produtos.find(x => x.id === id); if (p) applyRevProduct(p); closeModal('catModal'); }
+function addRevItem() {
+  if (!revMatchedProduto) return showToast('Escaneie ou busque um produto cadastrado antes de adicionar.');
+  const motivo = document.getElementById('revMotivo').value.trim();
+  if (!motivo) return showToast('Informe o motivo / observação.');
+  const quantidade = Math.max(1, parseInt(document.getElementById('revQtd').value, 10) || 1);
+  revItems.push({ codigoBarras: revMatchedProduto.codigoBarras || '', codigoReduzido: revMatchedProduto.codigoReduzido || '', descricao: revMatchedProduto.descricao || '', quantidade, motivo });
+  document.getElementById('revCodigo').value = ''; document.getElementById('revQtd').value = '1';
+  document.getElementById('revMotivo').value = ''; document.getElementById('revMotivoPreset').value = '';
+  clearRevMatched(); syncRevBuscarBtn(); renderRevItems();
+}
+function removeRevItem(i) { revItems.splice(i, 1); renderRevItems(); }
+function renderRevItems() {
+  document.getElementById('revItemsList').innerHTML = revItems.length
+    ? revItems.map((it, i) => `<div class="row-card" style="cursor:default;"><div class="row-main"><div class="row-title">${i + 1}. ${esc(it.descricao)} (${it.quantidade} un.)</div><div class="row-sub mono">Red: ${esc(it.codigoReduzido || '-')} · ${esc(it.motivo)}</div></div><button class="icon-btn danger" onclick="removeRevItem(${i})" title="Remover">🗑</button></div>`).join('')
+    : '<div class="small muted">Nenhum produto adicionado ainda.</div>';
+}
+function buildReversaText(r) {
+  return [
+    `*REVERSA — ${state.settings.unitName}*`,
+    `Data: ${fmtDateBr(r.dataIso)} às ${r.horario}`,
+    `Carregamento: ${r.carregamento} | Frota: ${r.frota}`,
+    `Motorista: ${r.motorista} | Volumes: ${r.volumes}`,
+    r.lancadoPor ? `Lançado por: ${r.lancadoPor}` : '',
+    '', '*Itens:*',
+    ...(r.itens || []).map((i, idx) => `${idx + 1}. [Red ${i.codigoReduzido || '-'}] ${i.descricao} (${i.quantidade} un.) — ${i.motivo}`)
+  ].filter(Boolean).join('\n');
+}
+function copyCurrentRevText() {
+  const idVal = document.getElementById('revId').value;
+  const ex = idVal ? state.reversas.find(r => r.id === Number(idVal)) : null;
+  const txt = buildReversaText({
+    dataIso: document.getElementById('revData').value, horario: document.getElementById('revHora').value,
+    carregamento: document.getElementById('revCarr').value, frota: document.getElementById('revFrota').value,
+    motorista: document.getElementById('revMot').value, volumes: document.getElementById('revVol').value,
+    lancadoPor: ex ? ex.lancadoPor : activeOpLabel(), itens: revItems
+  });
+  navigator.clipboard && navigator.clipboard.writeText(txt).then(() => showToast('Texto copiado para WhatsApp!'));
+}
+function saveRev() {
+  const carregamento = document.getElementById('revCarr').value.trim();
+  const frota = document.getElementById('revFrota').value.trim();
+  const motorista = document.getElementById('revMot').value.trim();
+  if (!carregamento || !frota || !motorista) return showToast('Preencha Carregamento, Frota e Motorista.');
+  if (!revItems.length) return showToast('Adicione pelo menos 1 produto ao carregamento.');
+  const op = getActiveOp();
+  const idVal = document.getElementById('revId').value;
+  const existing = idVal ? state.reversas.find(r => r.id === Number(idVal)) : null;
+  const obj = {
+    id: existing ? existing.id : Date.now(),
+    volumes: Math.max(1, parseInt(document.getElementById('revVol').value, 10) || 1),
+    carregamento, frota, motorista,
+    dataIso: document.getElementById('revData').value || todayIso(),
+    horario: document.getElementById('revHora').value || nowTime(),
+    lancadoPor: existing ? existing.lancadoPor : activeOpLabel(),
+    lancadoPorUsuario: existing ? (existing.lancadoPorUsuario || '') : (op ? op.usuario : ''),
+    editadoPor: existing ? activeOpLabel() : '',
+    fotoDataUrl: revTempFoto, itens: JSON.parse(JSON.stringify(revItems)),
+    syncStatus: state.settings.scriptUrl ? 'PENDING' : 'LOCAL'
+  };
+  if (existing) { const idx = state.reversas.findIndex(r => r.id === obj.id); if (idx >= 0) state.reversas[idx] = obj; }
+  else state.reversas.unshift(obj);
+  saveState(); closeModal('revModal'); renderAll();
+  if (navigator.clipboard) navigator.clipboard.writeText(buildReversaText(obj)).catch(() => {});
+  showToast('Reversa salva e copiada para WhatsApp!');
+  if (state.settings.scriptUrl && state.settings.autoSync) postAppsScript(Object.assign({ type: 'reversa' }, obj)).then(r => { if (r.ok) { obj.syncStatus = 'SYNCED'; saveState(); renderAll(); } }).catch(() => {});
+}
+function deleteCurrentRev() {
+  const id = Number(document.getElementById('revId').value);
+  const item = state.reversas.find(r => r.id === id); if (!item) return;
+  if (!canManageEntry(item.lancadoPorUsuario)) return showToast('Somente o Administrador ou quem enviou pode excluir.');
+  if (!confirm('Excluir esta reversa?')) return;
+  state.reversas = state.reversas.filter(r => r.id !== id);
+  saveState(); closeModal('revModal'); renderAll(); showToast('Reversa excluída.');
+}
+function renderReversas() {
+  const today = todayIso();
+  populateOpFilter('revOpFilter', state.reversas, 'lancadoPor', 'lancadoPorUsuario');
+  const opFilterVal = document.getElementById('revOpFilter').value;
+  const q = (document.getElementById('revSearch').value || '').trim().toLowerCase();
+  const match = r => {
+    const okQ = !q || String(r.carregamento).toLowerCase().includes(q) || String(r.frota).toLowerCase().includes(q) || String(r.motorista).toLowerCase().includes(q) || String(r.lancadoPor).toLowerCase().includes(q);
+    const okOp = !opFilterVal || r.lancadoPorUsuario === opFilterVal || shortName(r.lancadoPor) === opFilterVal;
+    return okQ && okOp;
+  };
+  const tList = state.reversas.filter(r => r.dataIso === today).filter(match);
+  const oList = state.reversas.filter(r => r.dataIso !== today).filter(match);
+  const mainArr = revFilter === 'today' ? tList : state.reversas.filter(match);
+  document.getElementById('revListTitle').textContent = revFilter === 'today' ? 'Hoje' : 'Todas as reversas';
+  document.getElementById('revTodayCount').textContent = mainArr.length;
+  document.getElementById('revOlderCount').textContent = oList.length;
+  document.getElementById('revOlderWrap').classList.toggle('hidden', revFilter === 'all' || oList.length === 0);
+  const row = r => `
+    <div class="row-card" onclick="openRevModal(${r.id})">
+      <div class="pill" style="flex-direction:column;border-radius:12px;padding:6px 9px;"><strong>${esc(r.horario)}</strong><span class="small muted">${fmtDateBr(r.dataIso).slice(0,5)}</span></div>
+      <div class="row-main">
+        <div class="row-title">Carreg. ${esc(r.carregamento)} · Frota ${esc(r.frota)}</div>
+        <div class="row-sub"><span>${esc(r.motorista)} · ${(r.itens || []).length} item(ns)</span>${opTagHtml(r.lancadoPor)}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+        <span class="pill">${r.volumes} vol.</span>
+        <span class="pill ${r.syncStatus === 'SYNCED' ? 'ok' : ''}">${r.syncStatus === 'SYNCED' ? 'Drive ✓' : 'Local'}</span>
+      </div>
+    </div>`;
+  document.getElementById('revTodayList').innerHTML = mainArr.length ? mainArr.map(row).join('') : '<div class="empty"><strong>Nenhuma reversa registrada.</strong>Clique em + Nova reversa para começar.</div>';
+  document.getElementById('revOlderList').innerHTML = oList.map(row).join('');
+}
+
+// PRODUTOS
+function openProdModal(id, prefillEan) {
+  const p = id ? state.produtos.find(x => x.id === id) : null;
+  document.getElementById('prodModalTitle').textContent = p ? 'Editar produto' : 'Novo produto';
+  document.getElementById('prodId').value = p ? p.id : '';
+  document.getElementById('prodEan').value = p ? (p.codigoBarras || '') : (prefillEan || '');
+  document.getElementById('prodRed').value = p ? (p.codigoReduzido || '') : '';
+  document.getElementById('prodDesc').value = p ? (p.descricao || '') : '';
+  const ownerBox = document.getElementById('prodMetaOwner');
+  ownerBox.textContent = p ? (`Cadastrado por: ${p.cadastradoPor || 'Catálogo'}` + (p.editadoPor ? ` · Editado por: ${p.editadoPor}` : '')) : `Cadastrando como: ${activeOpLabel()}`;
+  ownerBox.classList.remove('hidden');
+  document.getElementById('prodErr').classList.add('hidden');
+  document.getElementById('btnDelProd').classList.toggle('hidden', !p || !canManageEntry(p.cadastradoPorUsuario));
+  checkProdDup(); openModal('prodModal');
+}
+function checkProdDup() {
+  const ean = document.getElementById('prodEan').value.trim(), id = Number(document.getElementById('prodId').value || 0);
+  const dup = ean ? state.produtos.find(p => p.id !== id && String(p.codigoBarras || '').trim() === ean) : null;
+  const el = document.getElementById('prodDupWarn');
+  if (dup) { el.textContent = `Atenção: EAN já cadastrado em "${dup.descricao}" (Red. ${dup.codigoReduzido || '-'}).`; el.classList.remove('hidden'); }
+  else el.classList.add('hidden');
+  return dup;
+}
+function scanForProdSearch() {
+  openBarcodeScanner('Buscar / cadastrar EAN', (code) => {
+    const found = findProductByCode(code, false);
+    if (found) { document.getElementById('prodSearch').value = found.codigoBarras || code; renderProdutos(); showToast('Produto encontrado: ' + found.descricao); }
+    else { openProdModal(null, code); showToast('Código novo! Escreva o código reduzido e a descrição.'); }
+  });
+}
+function scanForProdForm() {
+  openBarcodeScanner('Capturar código de barras', (code) => {
+    document.getElementById('prodEan').value = code;
+    const dup = checkProdDup(); showToast(dup ? 'EAN já cadastrado: ' + dup.descricao : 'Código lido: ' + code);
+  });
+}
+function saveProd() {
+  const idVal = document.getElementById('prodId').value;
+  const existing = idVal ? state.produtos.find(p => p.id === Number(idVal)) : null;
+  const codigoBarras = document.getElementById('prodEan').value.trim();
+  const codigoReduzido = document.getElementById('prodRed').value.trim();
+  const descricao = document.getElementById('prodDesc').value.trim();
+  const errEl = document.getElementById('prodErr'); errEl.classList.add('hidden');
+  if (!descricao) { errEl.textContent = 'Informe a descrição do produto.'; errEl.classList.remove('hidden'); return; }
+  if (!codigoBarras && !codigoReduzido) { errEl.textContent = 'Informe o EAN ou código reduzido.'; errEl.classList.remove('hidden'); return; }
+  if (checkProdDup()) { errEl.textContent = 'Este código de barras já pertence a outro produto.'; errEl.classList.remove('hidden'); return; }
+  const op = getActiveOp();
+  const obj = {
+    id: existing ? existing.id : Date.now(), codigoBarras, codigoReduzido, descricao,
+    cadastradoPor: existing ? (existing.cadastradoPor || activeOpLabel()) : activeOpLabel(),
+    cadastradoPorUsuario: existing ? (existing.cadastradoPorUsuario || '') : (op ? op.usuario : ''),
+    editadoPor: existing ? activeOpLabel() : '',
+    syncStatus: state.settings.scriptUrl ? 'PENDING' : 'LOCAL'
+  };
+  if (existing) { const idx = state.produtos.findIndex(p => p.id === obj.id); if (idx >= 0) state.produtos[idx] = obj; }
+  else state.produtos.push(obj);
+  saveState(); closeModal('prodModal'); renderAll(); showToast('Produto salvo!');
+  if (state.settings.scriptUrl && state.settings.autoSync) postAppsScript({ type: 'produto', codigoBarras, codigoReduzido, descricao, cadastradoPor: obj.cadastradoPor }).then(r => { if (r.ok) { obj.syncStatus = 'SYNCED'; saveState(); renderAll(); } }).catch(() => {});
+}
+function deleteCurrentProd() {
+  const id = Number(document.getElementById('prodId').value);
+  const p = state.produtos.find(x => x.id === id); if (!p) return;
+  if (!canManageEntry(p.cadastradoPorUsuario)) return showToast('Somente o Administrador ou quem cadastrou pode excluir.');
+  if (!confirm('Excluir este produto do catálogo?')) return;
+  state.produtos = state.produtos.filter(x => x.id !== id);
+  saveState(); closeModal('prodModal'); renderAll(); showToast('Produto removido.');
+}
+function importProdutosCsv(input) {
+  const file = input.files && input.files[0]; input.value = ''; if (!file) return;
+  const reader = new FileReader(), op = getActiveOp();
+  reader.onload = () => {
+    const lines = String(reader.result || '').replace(/^\uFEFF/, '').split(/\r?\n/).filter(Boolean);
+    let added = 0;
+    lines.forEach((line, idx) => {
+      const cols = line.split(/[;,]/).map(c => c.replace(/^"|"$/g, '').trim());
+      if (idx === 0 && /descri|ean|cod/i.test(cols.join(' '))) return;
+      const [ean, red, desc] = cols; if (!desc) return;
+      const ex = (ean && state.produtos.find(p => p.codigoBarras === ean)) || (red && state.produtos.find(p => p.codigoReduzido === red));
+      if (!ex) { state.produtos.push({ id: Date.now() + Math.random(), codigoBarras: ean || '', codigoReduzido: red || '', descricao: desc, cadastradoPor: activeOpLabel(), cadastradoPorUsuario: op ? op.usuario : '', syncStatus: state.settings.scriptUrl ? 'PENDING' : 'LOCAL' }); added++; }
+    });
+    saveState(); renderAll(); showToast(`Importação concluída: ${added} produto(s) novo(s).`);
+  };
+  reader.readAsText(file, 'utf-8');
+}
+function exportProdutosCsv() {
+  const rows = [['CodigoBarras', 'CodigoReduzido', 'Descricao', 'CadastradoPor']];
+  state.produtos.forEach(p => rows.push([p.codigoBarras, p.codigoReduzido, p.descricao, p.cadastradoPor || '']));
+  downloadTextFile('docapro_produtos_' + todayIso() + '.csv', '\uFEFF' + rows.map(r => r.map(v => '"' + String(v || '').replace(/"/g, '""') + '"').join(';')).join('\n'), 'text/csv;charset=utf-8;');
+  showToast('Catálogo CSV exportado!');
+}
+async function pullProdutos() {
+  const url = (state.settings.scriptUrl || '').trim();
+  if (!url) return showToast('Configure o Apps Script em Resumo & Drive.');
+  try {
+    const res = await fetch(url + (url.includes('?') ? '&' : '?') + 'action=getProdutos');
+    const data = await res.json(); if (!data.ok) throw new Error(data.error || 'Erro');
+    let added = 0;
+    (data.produtos || []).forEach(d => {
+      const ex = (d.codigoBarras && state.produtos.find(p => p.codigoBarras === d.codigoBarras)) || (d.codigoReduzido && state.produtos.find(p => p.codigoReduzido === d.codigoReduzido));
+      if (!ex) { state.produtos.push({ id: Date.now() + Math.random(), codigoBarras: d.codigoBarras, codigoReduzido: d.codigoReduzido, descricao: d.descricao, cadastradoPor: d.cadastradoPor || 'Drive', syncStatus: 'SYNCED' }); added++; }
+    });
+    saveState(); renderAll(); showToast(`Catálogo sincronizado: ${added} novo(s).`);
+  } catch { showToast('Falha ao baixar produtos do Google Drive.'); }
+}
+function renderProdutos() {
+  const q = document.getElementById('prodSearch').value.trim().toLowerCase();
+  const list = state.produtos.filter(p => !q || p.descricao.toLowerCase().includes(q) || (p.codigoReduzido || '').toLowerCase().includes(q) || (p.codigoBarras || '').toLowerCase().includes(q) || (p.cadastradoPor || '').toLowerCase().includes(q));
+  document.getElementById('prodCount').textContent = list.length;
+  document.getElementById('btnPullProd').classList.toggle('hidden', !state.settings.scriptUrl);
+  document.getElementById('prodList').innerHTML = list.length
+    ? list.map(p => `
+      <div class="row-card" onclick="openProdModal(${p.id}, '')">
+        <div class="mono" style="width:68px;font-weight:800;color:var(--primary);overflow:hidden;text-overflow:ellipsis;">${esc(p.codigoReduzido || '—')}</div>
+        <div class="row-main">
+          <div class="row-title">${esc(p.descricao)}</div>
+          <div class="row-sub"><span class="mono">EAN ${esc(p.codigoBarras || 'n/i')}</span>${p.cadastradoPor ? opTagHtml(p.cadastradoPor) : ''}</div>
+        </div>
+        <span class="pill ${p.syncStatus === 'SYNCED' ? 'ok' : ''}">${p.syncStatus === 'SYNCED' ? 'Drive ✓' : 'Local'}</span>
+      </div>`).join('')
+    : '<div class="empty"><strong>Nenhum produto encontrado.</strong>Cadastre manualmente, escaneie ou importe um CSV.</div>';
+}
+
+// RESUMO
+function render7DayChart() {
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    days.push({ label: String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0'), sum: state.recebimentos.filter(r => r.dataIso === iso).reduce((s, r) => s + Number(r.valorPix || 0), 0) });
+  }
+  document.getElementById('chartTotal7d').textContent = fmtMoney(days.reduce((s, d) => s + d.sum, 0));
+  const max = Math.max(100, ...days.map(d => d.sum)), w = 420, h = 155, barW = 36, gap = (w - 28 - days.length * barW) / (days.length - 1);
+  const bars = days.map((d, idx) => {
+    const bh = Math.max(4, Math.round((d.sum / max) * 96)), x = 14 + idx * (barW + gap), y = 118 - bh;
+    return `<rect x="${x.toFixed(1)}" y="${y}" width="${barW}" height="${bh}" rx="7" fill="${d.sum > 0 ? 'url(#dpGrad)' : 'var(--surface-3)'}" />`
+      + `<text x="${(x + barW / 2).toFixed(1)}" y="138" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-family="var(--mono)">${d.label}</text>`
+      + (d.sum > 0 ? `<text x="${(x + barW / 2).toFixed(1)}" y="${y - 5}" text-anchor="middle" fill="var(--text)" font-size="9.5" font-weight="700">${Math.round(d.sum)}</text>` : '');
+  }).join('');
+  document.getElementById('pixChartWrap').innerHTML = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;">${bars}</svg>`;
+}
+function renderOpSummary() {
+  const stats = new Map();
+  const touch = (label) => {
+    const k = shortName(label || 'Operador');
+    if (!stats.has(k)) stats.set(k, { nome: k, rec: 0, pix: 0, rev: 0, prod: 0 });
+    return stats.get(k);
+  };
+  state.operadores.forEach(o => touch(o.nome));
+  state.recebimentos.forEach(r => { const s = touch(r.lancadoPor); s.rec++; s.pix += Number(r.valorPix || 0); });
+  state.reversas.forEach(r => { touch(r.lancadoPor).rev++; });
+  state.produtos.forEach(p => { if (p.cadastradoPor) touch(p.cadastradoPor).prod++; });
+  const arr = Array.from(stats.values()).sort((a, b) => (b.rec + b.rev + b.prod) - (a.rec + a.rev + a.prod));
+  document.getElementById('opSummaryList').innerHTML = arr.length
+    ? arr.map(s => `
+      <div class="row-card" style="cursor:default;">
+        <div class="row-main">
+          <div class="row-title">${opTagHtml(s.nome)}</div>
+          <div class="row-sub">${s.rec} bônus · ${s.rev} reversa(s) · ${s.prod} produto(s)</div>
+        </div>
+        <strong style="color:var(--primary);">${fmtMoney(s.pix)}</strong>
+      </div>`).join('')
+    : '<div class="small muted">Nenhum envio registrado ainda.</div>';
+}
+async function generateDailyAiBriefing() {
+  if (!state.settings.scriptUrl) return showToast('Configure o Google Apps Script em Resumo & Drive para usar o Gemini.');
+  const btn = document.getElementById('btnAiBriefing'), box = document.getElementById('aiBriefingBox');
+  btn.disabled = true; btn.textContent = 'Analisando...';
+  const today = todayIso(), tr = state.recebimentos.filter(r => r.dataIso === today), tv = state.reversas.filter(r => r.dataIso === today);
+  const ctx = `Unidade: ${state.settings.unitName} | Data: ${fmtDateBr(today)}\nPix hoje: ${fmtMoney(tr.reduce((s, r) => s + Number(r.valorPix || 0), 0))} (${tr.length} bonus)\nReversas hoje: ${tv.length} | Total historico reversas: ${state.reversas.length}\nProdutos no catalogo: ${state.produtos.length} | Pendentes Drive: ${pendingSyncTotal()}`;
+  try {
+    const res = await postAppsScript({ type: 'dailyInsights', contexto: ctx });
+    if (!res.ok) throw new Error(res.error || 'Erro');
+    box.textContent = res.text || 'Resumo concluído.'; box.classList.remove('muted');
+  } catch (e) { showToast('Erro no Gemini: ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = '✨ Gerar resumo'; }
+}
+function saveSettings() {
+  if (!isAdmin()) return showToast('Somente Administrador pode alterar configurações.');
+  state.settings.scriptUrl = document.getElementById('cfgScriptUrl').value.trim();
+  state.settings.unitName = document.getElementById('cfgUnit').value.trim() || 'DocaPro';
+  state.settings.email = document.getElementById('cfgEmail').value.trim();
+  state.settings.autoSync = document.getElementById('cfgAutoSync').checked;
+  state.settings.autoAi = document.getElementById('cfgAutoAi').checked;
+  saveState(); renderAll(); testScriptConnection();
+}
+function openGuideModal() { document.getElementById('appsScriptCodeBox').value = APPS_SCRIPT_CODE; openModal('guideModal'); }
+function copyAppsScript() { navigator.clipboard && navigator.clipboard.writeText(APPS_SCRIPT_CODE).then(() => showToast('Código Apps Script copiado!')); }
+function deleteOperador(id) {
+  if (!isAdmin()) return;
+  const op = state.operadores.find(o => o.id === id);
+  if (!op || op.usuario === state.settings.activeUser) return;
+  if (!confirm(`Remover o operador ${op.nome}?`)) return;
+  state.operadores = state.operadores.filter(o => o.id !== id);
+  saveState(); renderResumo(); showToast('Operador removido.');
+}
+function clearMovimentacoes() {
+  if (!isAdmin() || !confirm('Limpar TODOS os recebimentos e reversas? (Produtos e operadores serão mantidos.)')) return;
+  state.recebimentos = []; state.reversas = []; saveState(); renderAll(); showToast('Lista limpa.');
+}
+function downloadTextFile(filename, content, mime) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type: mime })); a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 500);
+}
+function exportCsv() {
+  const rows = [['Tipo', 'Data', 'Bonus/Carregamento', 'Fornecedor/Motorista', 'NF/Frota', 'ValorPix/Volumes', 'EnviadoPor', 'Detalhes']];
+  state.recebimentos.forEach(r => rows.push(['RECEBIMENTO', r.dataIso, r.bonus, r.fornecedor, r.nota, String(r.valorPix).replace('.', ','), r.lancadoPor, '']));
+  state.reversas.forEach(r => rows.push(['REVERSA', r.dataIso, r.carregamento, r.motorista, r.frota, r.volumes + ' vol.', r.lancadoPor, (r.itens || []).map(i => i.codigoReduzido + ' ' + i.descricao + ' (' + i.quantidade + 'x: ' + i.motivo + ')').join(' | ')]));
+  downloadTextFile('docapro_' + todayIso() + '.csv', '\uFEFF' + rows.map(r => r.map(v => '"' + String(v || '').replace(/"/g, '""') + '"').join(';')).join('\n'), 'text/csv;charset=utf-8;');
+  showToast('Planilha CSV exportada!');
+}
+function downloadJsonBackup() { downloadTextFile('docapro_backup_' + todayIso() + '.json', JSON.stringify(state, null, 2), 'application/json'); showToast('Backup JSON baixado!'); }
+function restoreJsonBackup(input) {
+  const file = input.files && input.files[0]; input.value = ''; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result || '{}'));
+      if (!Array.isArray(parsed.recebimentos) || !Array.isArray(parsed.reversas)) throw new Error('Arquivo inválido');
+      if (!confirm('Substituir os dados atuais pelos dados deste backup?')) return;
+      state = Object.assign(defaultState(), parsed); saveState(); boot(); showToast('Backup restaurado com sucesso!');
+    } catch { showToast('Arquivo de backup inválido.'); }
+  };
+  reader.readAsText(file, 'utf-8');
+}
+function printDailyReport() {
+  const op = getActiveOp();
+  document.getElementById('printHeaderMeta').textContent = `${state.settings.unitName} · ${fmtDateBr(todayIso())} · Emitido por ${op ? op.nome : 'Operador'}`;
+  window.print();
+}
+function sendEmailSummary() {
+  const to = state.settings.email || DEFAULT_ADMIN.email, today = todayIso();
+  const recs = state.recebimentos.filter(r => r.dataIso === today), revs = state.reversas.filter(r => r.dataIso === today);
+  const pix = recs.reduce((s, r) => s + Number(r.valorPix || 0), 0);
+  window.location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent('DocaPro — Resumo ' + fmtDateBr(today))}&body=${encodeURIComponent(`Total Pix hoje: ${fmtMoney(pix)} (${recs.length} bônus)\nReversas hoje: ${revs.length}\nProdutos cadastrados: ${state.produtos.length}\nPendentes no Drive: ${pendingSyncTotal()}`)}`;
+}
+function renderResumo() {
+  const op = getActiveOp(), admin = isAdmin(), today = todayIso();
+  const tRec = state.recebimentos.filter(r => r.dataIso === today);
+  const ini = initials(op ? op.nome : 'OP');
+  document.getElementById('opAvatar').textContent = ini; document.getElementById('sideAvatar').textContent = ini;
+  document.getElementById('opNameLabel').textContent = op ? (admin ? '👑 ' : '') + op.nome : '—';
+  document.getElementById('sideOpName').textContent = op ? (admin ? '👑 ' : '') + op.nome : '—';
+  document.getElementById('opRoleLabel').textContent = op ? '@' + op.usuario + ' · ' + op.cargo : '—';
+  document.getElementById('sideOpRole').textContent = op ? op.cargo : '—';
+  document.getElementById('kpiPix').textContent = fmtMoney(tRec.reduce((s, r) => s + Number(r.valorPix || 0), 0));
+  document.getElementById('kpiBonus').textContent = tRec.length;
+  document.getElementById('kpiReversa').textContent = state.reversas.length;
+  document.getElementById('kpiPending').textContent = pendingSyncTotal();
+  document.getElementById('cfgScriptUrl').value = state.settings.scriptUrl || '';
+  document.getElementById('cfgUnit').value = state.settings.unitName || 'DocaPro';
+  document.getElementById('cfgEmail').value = state.settings.email || DEFAULT_ADMIN.email;
+  document.getElementById('cfgAutoSync').checked = !!state.settings.autoSync;
+  document.getElementById('cfgAutoAi').checked = !!state.settings.autoAi;
+  const pill = document.getElementById('syncStatusPill');
+  pill.textContent = state.settings.scriptUrl ? 'Conectado' : 'Não configurado';
+  pill.className = 'pill ' + (state.settings.scriptUrl ? 'ok' : '');
+  document.getElementById('sheetLinkWrap').classList.toggle('hidden', !state.settings.sheetUrl);
+  if (state.settings.sheetUrl) document.getElementById('sheetLinkBtn').href = state.settings.sheetUrl;
+  document.getElementById('syncAdminFields').classList.toggle('hidden', !admin);
+  document.getElementById('syncNonAdminNote').classList.toggle('hidden', admin);
+  document.getElementById('adminDangerCard').classList.toggle('hidden', !admin);
+  document.getElementById('adminAddOpBtn').classList.toggle('hidden', !admin);
+  document.getElementById('opCount').textContent = state.operadores.length;
+  document.getElementById('opList').innerHTML = state.operadores.map(o => `
+    <div class="row-card" style="cursor:default;">
+      <div class="avatar" style="width:36px;height:36px;font-size:12px;">${initials(o.nome)}</div>
+      <div class="row-main">
+        <div class="row-title">${esc(o.nome)}${String(o.cargo).toLowerCase() === 'administrador' ? '<span class="pill ok">👑 Admin</span>' : ''}${o.usuario === state.settings.activeUser ? '<span class="pill">Ativo</span>' : ''}</div>
+        <div class="row-sub">@${esc(o.usuario)} · ${esc(o.cargo)}</div>
+      </div>
+      ${admin ? `<button class="icon-btn" onclick="openOpModal(${o.id})" title="Editar / senha">✎</button>` : ''}
+      ${admin && o.usuario !== state.settings.activeUser ? `<button class="icon-btn danger" onclick="deleteOperador(${o.id})" title="Remover">🗑</button>` : ''}
+    </div>`).join('');
+  renderOpSummary(); render7DayChart(); updateNetPill();
+}
+function renderDriveChips() {
+  const configured = !!state.settings.scriptUrl, pend = pendingSyncTotal();
+  const text = configured ? (pend > 0 ? `Drive (${pend} pend.)` : 'Drive ativo') : 'Drive local';
+  ['driveChip1', 'driveChip2', 'sideDriveBtn'].forEach(id => {
+    const el = document.getElementById(id); if (!el) return;
+    el.innerHTML = `<span class="dot"></span> ${text}`;
+    el.className = 'chip-btn ' + (configured ? (pend > 0 ? 'warn' : 'ok') : '') + (id === 'sideDriveBtn' ? '' : ' mobile-only');
+    if (id === 'sideDriveBtn') { el.style.width = '100%'; el.style.justifyContent = 'center'; }
+  });
+  const op = getActiveOp();
+  const uText = op ? `${isAdmin() ? '👑 ' : '👤 '}${op.nome.split(' ')[0]} · Sair` : 'Sair';
+  ['mobileUserChip1', 'mobileUserChip2'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = uText; });
+  document.getElementById('sbadge-rec').textContent = state.recebimentos.filter(r => r.dataIso === todayIso()).length;
+  document.getElementById('sbadge-rev').textContent = state.reversas.filter(r => r.dataIso === todayIso()).length;
+  document.getElementById('sbadge-prod').textContent = state.produtos.length;
+}
+function renderAll() { renderDriveChips(); renderRecebimentos(); renderReversas(); renderProdutos(); renderResumo(); }
+function boot() {
+  applyTheme();
+  const logged = !!getActiveOp();
+  document.getElementById('authScreen').classList.toggle('hidden', logged);
+  document.getElementById('appLayout').classList.toggle('hidden', !logged);
+  document.getElementById('bottomNav').classList.toggle('hidden', !logged);
+  if (!logged) renderAuth(); else goTab(currentTab);
+}
+boot();
+</script>
+</body>
+</html>
